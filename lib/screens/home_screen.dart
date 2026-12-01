@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colours.dart';
 import 'quiz_setup_screen.dart';
-import 'settings_screen.dart';
 import 'login_screen.dart';
+import 'leaderboard_screen.dart';
+import 'settings_screen.dart';
 
 class HomeScreen extends StatelessWidget {
 
@@ -141,7 +142,14 @@ class HomeScreen extends StatelessWidget {
                                         width: double.infinity,
                                         height: 60,
                                         child: ElevatedButton(
-                                            onPressed: null,
+                                            onPressed: () {
+                                                Navigator.push(
+                                                    context,
+                                                    MaterialPageRoute(
+                                                        builder: (context) => const LeaderboardScreen(),
+                                                    ),
+                                                );
+                                            },
                                             style: ElevatedButton.styleFrom(
                                                 backgroundColor: AppColours.foreground,
                                                 foregroundColor: AppColours.white,
