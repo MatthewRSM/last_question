@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colours.dart';
 import '../data/trivia_question.dart';
-import '../api/trivia_api.dart';
+import '../data/trivia_api.dart';
 import 'dart:async';
 
 class QuizScreen extends StatefulWidget {

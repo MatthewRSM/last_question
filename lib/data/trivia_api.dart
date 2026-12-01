@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:html/parser.dart' show parse;
-import '../data/trivia_question.dart';
+import 'trivia_question.dart';
 
 class TriviaApi {
 

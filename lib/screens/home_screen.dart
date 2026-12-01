@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colours.dart';
 import 'quiz_setup_screen.dart';
+import 'settings_screen.dart';
+import 'login_screen.dart';
 
 class HomeScreen extends StatelessWidget {
-    
+
     const HomeScreen({super.key});
+
+    static bool isLoggedIn = false; // Replace with actual login status check
 
     @override
     Widget build(BuildContext context) {
@@ -52,6 +56,46 @@ class HomeScreen extends StatelessWidget {
                                 ),
                                 // Spacing
                                 const SizedBox(height: 50),
+                                // Log In / Register Button
+                                Padding (
+                                    padding: const EdgeInsets.symmetric(horizontal: 40),
+                                    child: SizedBox(
+                                        width: double.infinity,
+                                        height: 60,
+                                        child: ElevatedButton(
+                                            onPressed: isLoggedIn 
+                                                ? null
+                                                : () {
+                                                    Navigator.push(
+                                                        context,
+                                                        MaterialPageRoute(
+                                                            builder: (context) => LoginScreen(),    
+                                                        ),
+                                                    );
+                                                },
+                                            style: ElevatedButton.styleFrom(
+                                                backgroundColor: AppColours.white,
+                                                foregroundColor: AppColours.foreground,
+                                                disabledBackgroundColor: AppColours.white.withOpacity(0.5),
+                                                disabledForegroundColor: AppColours.foreground.withOpacity(0.5),
+                                                shape: RoundedRectangleBorder(
+                                                    borderRadius: BorderRadius.circular(15),
+                                                ),
+                                                elevation: 0,
+                                            ),
+                                            child: const Text(
+                                                'LOG IN / REGISTER',
+                                                style: TextStyle(
+                                                    fontSize: 18,
+                                                    fontWeight: FontWeight.bold,
+                                                    letterSpacing: 1,
+                                                ),
+                                            ),
+                                        ),
+                                    ),
+                                ),
+                                // Spacing
+                                const SizedBox(height: 15),
                                 // Setup Quiz Button
                                 Padding (
                                     padding: const EdgeInsets.symmetric(horizontal: 40),
@@ -59,14 +103,16 @@ class HomeScreen extends StatelessWidget {
                                         width: double.infinity,
                                         height: 60,
                                         child: ElevatedButton(
-                                            onPressed: () {
-                                                Navigator.push(
-                                                    context,
-                                                    MaterialPageRoute(
-                                                        builder: (context) => QuizSetupScreen(),    
-                                                    ),
-                                                );
-                                            },
+                                            onPressed: isLoggedIn 
+                                                ? () {
+                                                    Navigator.push(
+                                                        context,
+                                                        MaterialPageRoute(
+                                                            builder: (context) => QuizSetupScreen(),    
+                                                        ),
+                                                    );
+                                                }
+                                                : null,
                                             style: ElevatedButton.styleFrom(
                                                 backgroundColor: AppColours.white,
                                                 foregroundColor: AppColours.foreground,
@@ -127,7 +173,14 @@ class HomeScreen extends StatelessWidget {
                                 width: 60,
                                 height: 60,
                                 child: ElevatedButton(
-                                    onPressed: null,
+                                    onPressed: () {
+                                        Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                                builder: (context) => const SettingsScreen(),
+                                            ),
+                                        );
+                                    },
                                     style: ElevatedButton.styleFrom(
                                         padding: EdgeInsets.zero,
                                         minimumSize: Size.zero,

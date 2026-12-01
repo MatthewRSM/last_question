@@ -1,0 +1,279 @@
+import 'package:flutter/material.dart';
+import '../theme/app_colours.dart';
+
+class RegisterScreen extends StatefulWidget {
+
+    const RegisterScreen({super.key});
+
+    @override
+    State<RegisterScreen> createState() => _RegisterScreenState();
+
+}
+
+class _RegisterScreenState extends State<RegisterScreen> {
+
+    String username = '';
+    String password = '';
+    String confirmPassword = '';
+
+    @override
+    Widget build(BuildContext context) {
+
+        bool passwordsMatch = password == confirmPassword;
+
+        bool canRegister = username.trim().isNotEmpty &&
+            password.isNotEmpty &&
+            confirmPassword.isNotEmpty &&
+            passwordsMatch;
+
+        return Scaffold(
+            backgroundColor: AppColours.background,
+            body: SafeArea(
+                child: SingleChildScrollView(
+                    child: Column(
+                        children: [
+                            // Header
+                            Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.symmetric(
+                                    vertical: 35,
+                                    horizontal: 20,
+                                ),
+                                decoration: const BoxDecoration(
+                                    color: AppColours.foreground,
+                                    borderRadius: BorderRadius.vertical(
+                                        bottom: Radius.circular(30),
+                                    ),
+                                ),
+                                child: Row(
+                                    children: [
+                                        // Navigation - Back Arrow
+                                        IconButton(
+                                            onPressed: () {
+                                                Navigator.pop(context);
+                                            },
+                                            icon: const Icon(
+                                                Icons.arrow_back,
+                                                color: AppColours.white,
+                                            ),
+                                        ),
+                                        // Header Text
+                                        const Expanded(
+                                            child: Text(
+                                                'Register',
+                                                textAlign: TextAlign.center,
+                                                style: TextStyle(
+                                                    color: AppColours.white,
+                                                    fontSize: 34,
+                                                    fontWeight: FontWeight.bold,
+                                                ),
+                                            ),
+                                        ),
+                                        // Padding for Back Arrow
+                                        const SizedBox(width: 48),
+                                    ],
+                                ),
+                            ),
+                            // Spacing
+                            const SizedBox(height: 50),
+                            // Username Text Field
+                            Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 30),
+                                child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                        // Label
+                                        const Text(
+                                            'USERNAME',
+                                            style: TextStyle(
+                                                color: AppColours.foreground,
+                                                fontSize: 18,
+                                                fontWeight: FontWeight.bold,
+                                            ),
+                                        ),
+                                        // Spacing
+                                        const SizedBox(height: 12),
+                                        // Text Field
+                                        Container(
+                                            decoration: BoxDecoration(
+                                                color: AppColours.white,
+                                                borderRadius: BorderRadius.circular(10),
+                                            ),
+                                            child: TextField(
+                                                onChanged: (value) {
+                                                    setState(() {
+                                                        username = value;
+                                                    });
+                                                },
+                                                decoration: const InputDecoration(
+                                                    contentPadding: EdgeInsets.symmetric(
+                                                        horizontal: 20,
+                                                        vertical: 15,
+                                                    ),
+                                                    border: InputBorder.none,
+                                                    hintText: 'Enter your username',
+                                                ),
+                                            ),
+                                        ),
+                                    ],
+                                ),
+                            ),
+                            // Spacing
+                            const SizedBox(height: 20),
+                            // Password Text Field
+                            Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 30),
+                                child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                        // Label
+                                        const Text(
+                                            'PASSWORD',
+                                            style: TextStyle(
+                                                color: AppColours.foreground,
+                                                fontSize: 18,
+                                                fontWeight: FontWeight.bold,
+                                            ),
+                                        ),
+                                        // Spacing
+                                        const SizedBox(height: 12),
+                                        // Text Field
+                                        Container(
+                                            decoration: BoxDecoration(
+                                                color: AppColours.white,
+                                                borderRadius: BorderRadius.circular(10),
+                                            ),
+                                            child: TextField(
+                                                obscureText: true,
+                                                onChanged: (value) {
+                                                    setState(() {
+                                                        password = value;
+                                                    });
+                                                },
+                                                decoration: const InputDecoration(
+                                                    contentPadding: EdgeInsets.symmetric(
+                                                        horizontal: 20,
+                                                        vertical: 15,
+                                                    ),
+                                                    border: InputBorder.none,
+                                                    hintText: 'Enter your password',
+                                                ),
+                                            ),
+                                        ),
+                                    ],
+                                ),
+                            ),
+                            // Spacing
+                            const SizedBox(height: 20),
+                            // Confirm Password Text Field
+                            Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 30),
+                                child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                        // Label
+                                        const Text(
+                                            'CONFIRM PASSWORD',
+                                            style: TextStyle(
+                                                color: AppColours.foreground,
+                                                fontSize: 18,
+                                                fontWeight: FontWeight.bold,
+                                            ),
+                                        ),
+                                        // Spacing
+                                        const SizedBox(height: 12),
+                                        // Text Field
+                                        Container(
+                                            decoration: BoxDecoration(
+                                                color: AppColours.white,
+                                                borderRadius: BorderRadius.circular(10),
+                                            ),
+                                            child: TextField(
+                                                obscureText: true,
+                                                onChanged: (value) {
+                                                    setState(() {
+                                                        confirmPassword = value;
+                                                    });
+                                                },
+                                                decoration: const InputDecoration(
+                                                    contentPadding: EdgeInsets.symmetric(
+                                                        horizontal: 20,
+                                                        vertical: 15,
+                                                    ),
+                                                    border: InputBorder.none,
+                                                    hintText: 'Re-enter your password',
+                                                ),
+                                            ),
+                                        ),
+                                        // Password mismatch warning
+                                        if (confirmPassword.isNotEmpty && !passwordsMatch)
+                                        const Padding(
+                                            padding: EdgeInsets.only(top: 8, left: 5),
+                                            child: Text(
+                                                'Passwords do not match',
+                                                style: TextStyle(
+                                                    color: Colors.red,
+                                                    fontWeight: FontWeight.bold,
+                                                ),
+                                            ),
+                                        ),
+                                    ],
+                                ),
+                            ),
+                            // Spacing
+                            const SizedBox(height: 40),
+                            // Register Button
+                            Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 30),
+                                child: SizedBox(
+                                    width: double.infinity,
+                                    height: 50,
+                                    child: ElevatedButton(
+                                        onPressed: canRegister
+                                            ? () {
+                                                // Handle registration logic here
+                                            }
+                                            : null,
+                                        style: ElevatedButton.styleFrom(
+                                            backgroundColor: AppColours.white,
+                                            foregroundColor: AppColours.foreground,
+                                            disabledBackgroundColor:
+                                                AppColours.white.withOpacity(0.5),
+                                            disabledForegroundColor:
+                                                AppColours.foreground.withOpacity(0.5),
+                                            shape: RoundedRectangleBorder(
+                                                borderRadius: BorderRadius.circular(15),
+                                            ),
+                                        ),
+                                        child: const Text(
+                                            'REGISTER',
+                                            style: TextStyle(
+                                                fontSize: 18,
+                                                fontWeight: FontWeight.bold,
+                                            ),
+                                        ),
+                                    ),
+                                ),
+                            ),
+                            // Spacing
+                            const SizedBox(height: 20),
+                            // Login Link
+                            TextButton(
+                                onPressed: () {
+                                    Navigator.pop(context);
+                                },
+                                child: const Text(
+                                    'Already have an account? Login',
+                                    style: TextStyle(
+                                        color: AppColours.foreground,
+                                        fontWeight: FontWeight.bold,
+                                    ),
+                                ),
+                            ),
+                        ],
+                    ),
+                ),
+            ),
+        );
+    }
+}
