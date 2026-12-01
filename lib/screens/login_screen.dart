@@ -13,7 +13,7 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
 
-    String username = '';
+    String email = '';
     String password = '';
 
     @override
@@ -69,7 +69,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ),
                                 // Spacing
                                 const SizedBox(height: 50),
-                                // Username Text Field
+                                // Email Text Field
                                 Padding (
                                     padding: const EdgeInsets.symmetric(horizontal: 30),
                                     child: Column(
@@ -77,7 +77,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                         children: [
                                             // Label
                                             const Text(
-                                                'USERNAME',
+                                                'EMAIL',
                                                 style: TextStyle(
                                                     color: AppColours.foreground,
                                                     fontSize: 18,
@@ -95,13 +95,13 @@ class _LoginScreenState extends State<LoginScreen> {
                                                 child: TextField(
                                                     onChanged: (value) {
                                                         setState(() {
-                                                            username = value;
+                                                            email = value;
                                                         });
                                                     },
                                                     decoration: InputDecoration(
                                                         contentPadding: EdgeInsets.symmetric(horizontal: 20, vertical: 15),
                                                         border: InputBorder.none,
-                                                        hintText: 'Enter your username',
+                                                        hintText: 'Enter your email',
                                                         hintStyle: TextStyle(
                                                             color: AppColours.foreground,
                                                             fontSize: 16,
@@ -167,7 +167,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                         width: double.infinity,
                                         height: 50,
                                         child: ElevatedButton(
-                                            onPressed: username.trim().isNotEmpty && password.trim().isNotEmpty
+                                            onPressed: email.trim().isNotEmpty && password.trim().isNotEmpty
                                                 ? () {
                                                     // Handle login logic here
                                                 }

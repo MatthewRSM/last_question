@@ -12,7 +12,7 @@ class RegisterScreen extends StatefulWidget {
 
 class _RegisterScreenState extends State<RegisterScreen> {
 
-    String username = '';
+    String email = '';
     String password = '';
     String confirmPassword = '';
 
@@ -21,7 +21,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
         bool passwordsMatch = password == confirmPassword;
 
-        bool canRegister = username.trim().isNotEmpty &&
+        bool canRegister = email.trim().isNotEmpty &&
             password.isNotEmpty &&
             confirmPassword.isNotEmpty &&
             passwordsMatch;
@@ -76,7 +76,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             ),
                             // Spacing
                             const SizedBox(height: 50),
-                            // Username Text Field
+                            // Email Text Field
                             Padding(
                                 padding: const EdgeInsets.symmetric(horizontal: 30),
                                 child: Column(
@@ -84,7 +84,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                     children: [
                                         // Label
                                         const Text(
-                                            'USERNAME',
+                                            'EMAIL',
                                             style: TextStyle(
                                                 color: AppColours.foreground,
                                                 fontSize: 18,
@@ -102,7 +102,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                             child: TextField(
                                                 onChanged: (value) {
                                                     setState(() {
-                                                        username = value;
+                                                        email = value;
                                                     });
                                                 },
                                                 decoration: const InputDecoration(
@@ -111,7 +111,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                                         vertical: 15,
                                                     ),
                                                     border: InputBorder.none,
-                                                    hintText: 'Enter your username',
+                                                    hintText: 'Enter your email',
                                                 ),
                                             ),
                                         ),
