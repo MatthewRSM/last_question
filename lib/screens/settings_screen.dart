@@ -1,9 +1,20 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colours.dart';
 
-class SettingsScreen extends StatelessWidget {
+class SettingsScreen extends StatefulWidget {
 
     const SettingsScreen({super.key});
+
+    @override
+    State<SettingsScreen> createState() => _SettingsScreenState();
+
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+
+    bool musicEnabled = true;
+    bool soundEffectsEnabled = true;
+    bool darkModeEnabled = false;
 
     @override
     Widget build(BuildContext context) {
@@ -56,6 +67,85 @@ class SettingsScreen extends StatelessWidget {
                                         ],
                                     ),
                                 ),
+                                // Spacing
+                                const SizedBox(height: 50),
+                                // Settings Options
+                                Expanded(
+                                    child: ListView(
+                                        padding: const EdgeInsets.all(25),
+                                        children: [
+                                            // Preferences Header
+                                            const Text(
+                                                'PREFERENCES',
+                                                style: TextStyle(
+                                                    color: AppColours.foreground,
+                                                    fontSize: 24,
+                                                    fontWeight: FontWeight.bold,
+                                                ),
+                                            ),
+                                            // Spacing
+                                            const SizedBox(height: 20),
+                                            // Background Music Switch
+                                            SwitchListTile(
+                                                title: const Text('Background Music'),
+                                                value: musicEnabled,
+                                                activeTrackColor: AppColours.foreground,
+                                                onChanged: (value) {
+                                                    setState(() {
+                                                        musicEnabled = value;
+                                                    });
+                                                },
+                                            ),
+                                            // Spacing
+                                            const SizedBox(height: 20),
+                                            // Sound Effects Switch
+                                            SwitchListTile(
+                                                title: const Text('Sound Effects'),
+                                                value: soundEffectsEnabled,
+                                                activeTrackColor: AppColours.foreground,
+                                                onChanged: (value) {
+                                                    setState(() {
+                                                        soundEffectsEnabled = value;
+                                                    });
+                                                },
+                                            ),
+                                            // Spacing
+                                            const SizedBox(height: 20),
+                                            // Dark Mode Switch
+                                            SwitchListTile(
+                                                title: const Text('Dark Mode'),
+                                                value: darkModeEnabled,
+                                                activeTrackColor: AppColours.foreground,
+                                                onChanged: (value) {
+                                                    setState(() {
+                                                        darkModeEnabled = value;
+                                                    });
+                                                },
+                                            ),
+                                            // Spacing
+                                            const Divider(height: 35),
+                                            // Account Header
+                                            const Text(
+                                                'ACCOUNT',
+                                                style: TextStyle(
+                                                    color: AppColours.foreground,
+                                                    fontSize: 18,
+                                                    fontWeight: FontWeight.bold,
+                                                ),
+                                            ),
+                                            // Spacing
+                                            const SizedBox(height: 20),
+                                            // Logout Option
+                                            ListTile(
+                                                leading: const Icon(Icons.logout),
+                                                title: const Text('Log Out'),
+                                                onTap: () {
+                                                    // Firebase logout will go here
+                                                },
+                                            ),
+                                        ],
+                                    ),
+                                )
                             ],
                         ),
                     ],
