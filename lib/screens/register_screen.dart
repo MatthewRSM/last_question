@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../theme/app_colours.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -15,6 +16,52 @@ class _RegisterScreenState extends State<RegisterScreen> {
     String email = '';
     String password = '';
     String confirmPassword = '';
+    bool isLoading = false;
+
+    Future<void> _register() async {
+        setState(() => isLoading = true);
+
+        try {
+            await FirebaseAuth.instance.createUserWithEmailAndPassword(
+                email: email.trim(),
+                password: password,
+            );
+
+            if (!mounted) return;
+            Navigator.pop(context);
+        } on FirebaseAuthException catch (error) {
+            if (!mounted) return;
+
+            final message = switch (error.code) {
+                'email-already-in-use' => 'An account already exists for this email. Please log in.',
+                'invalid-email' => 'Enter a valid email address.',
+                'weak-password' => 'Choose a stronger password (at least 6 characters).',
+                'too-many-requests' => 'Too many attempts. Please wait and try again.',
+                _ => 'Unable to create your account right now. Please try again.',
+            };
+
+            ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                    content: Text(message),
+                    action: error.code == 'email-already-in-use'
+                        ? SnackBarAction(
+                            label: 'LOG IN',
+                            onPressed: () => Navigator.pop(context),
+                        )
+                        : null,
+                ),
+            );
+        } catch (_) {
+            if (!mounted) return;
+            ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                    content: Text('Unable to create your account right now. Please try again.'),
+                ),
+            );
+        } finally {
+            if (mounted) setState(() => isLoading = false);
+        }
+    }
 
     @override
     Widget build(BuildContext context) {
@@ -24,7 +71,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
         bool canRegister = email.trim().isNotEmpty &&
             password.isNotEmpty &&
             confirmPassword.isNotEmpty &&
-            passwordsMatch;
+            passwordsMatch &&
+            !isLoading;
 
         return Scaffold(
             backgroundColor: AppColours.background,
@@ -229,11 +277,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                     width: double.infinity,
                                     height: 50,
                                     child: ElevatedButton(
-                                        onPressed: canRegister
-                                            ? () {
-                                                // Handle registration logic here
-                                            }
-                                            : null,
+                                        onPressed: canRegister ? _register : null,
                                         style: ElevatedButton.styleFrom(
                                             backgroundColor: AppColours.white,
                                             foregroundColor: AppColours.foreground,
@@ -245,13 +289,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                                 borderRadius: BorderRadius.circular(15),
                                             ),
                                         ),
-                                        child: const Text(
-                                            'REGISTER',
-                                            style: TextStyle(
-                                                fontSize: 18,
-                                                fontWeight: FontWeight.bold,
+                                        child: isLoading
+                                            ? const SizedBox(
+                                                width: 22,
+                                                height: 22,
+                                                child: CircularProgressIndicator(strokeWidth: 2),
+                                            )
+                                            : const Text(
+                                                'REGISTER',
+                                                style: TextStyle(
+                                                    fontSize: 18,
+                                                    fontWeight: FontWeight.bold,
+                                                ),
                                             ),
-                                        ),
                                     ),
                                 ),
                             ),
