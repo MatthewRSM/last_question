@@ -137,24 +137,37 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                             // Spacing
                                             const SizedBox(height: 20),
                                             // Logout Option
-                                            ListTile(
-                                                leading: const Icon(Icons.logout),
-                                                title: const Text('Log Out'),
-                                                onTap: () async {
-                                                    try {
-                                                        await FirebaseAuth.instance.signOut();
-                                                        if (context.mounted) {
-                                                            Navigator.pop(context);
-                                                        }
-                                                    } on FirebaseAuthException {
-                                                        if (context.mounted) {
-                                                            ScaffoldMessenger.of(context).showSnackBar(
-                                                                const SnackBar(
-                                                                    content: Text('Unable to log out. Please try again.'),
-                                                                ),
-                                                            );
-                                                        }
-                                                    }
+                                            StreamBuilder<User?>(
+                                                stream: FirebaseAuth.instance.authStateChanges(),
+                                                builder: (context, snapshot) {
+                                                    final isLoggedIn = snapshot.data != null;
+                                                    final color = isLoggedIn
+                                                        ? null
+                                                        : Theme.of(context).disabledColor;
+
+                                                    return ListTile(
+                                                        enabled: isLoggedIn,
+                                                        leading: Icon(Icons.logout, color: color),
+                                                        title: Text('Log Out', style: TextStyle(color: color)),
+                                                        onTap: isLoggedIn
+                                                            ? () async {
+                                                                try {
+                                                                    await FirebaseAuth.instance.signOut();
+                                                                    if (context.mounted) {
+                                                                        Navigator.pop(context);
+                                                                    }
+                                                                } on FirebaseAuthException {
+                                                                    if (context.mounted) {
+                                                                        ScaffoldMessenger.of(context).showSnackBar(
+                                                                            const SnackBar(
+                                                                                content: Text('Unable to log out. Please try again.'),
+                                                                            ),
+                                                                        );
+                                                                    }
+                                                                }
+                                                            }
+                                                            : null,
+                                                    );
                                                 },
                                             ),
                                         ],
