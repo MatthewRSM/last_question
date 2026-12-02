@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colours.dart';
 import 'register_screen.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class LoginScreen extends StatefulWidget {
 
@@ -15,6 +16,58 @@ class _LoginScreenState extends State<LoginScreen> {
 
     String email = '';
     String password = '';
+    bool isLoading = false;
+
+    Future<void> _login() async {
+        setState(() => isLoading = true);
+
+        try {
+            await FirebaseAuth.instance.signInWithEmailAndPassword(
+                email: email.trim(),
+                password: password,
+            );
+
+            if (!mounted) return;
+            Navigator.pop(context);
+        } on FirebaseAuthException catch (error) {
+            if (!mounted) return;
+
+            final message = switch (error.code) {
+                'user-not-found' => 'No account was found for that email. Register to create one.',
+                'wrong-password' || 'invalid-credential' => 'Email or password is incorrect.',
+                'invalid-email' => 'Enter a valid email address.',
+                'user-disabled' => 'This account has been disabled. Contact support.',
+                'too-many-requests' => 'Too many attempts. Please wait and try again.',
+                _ => 'Unable to log in right now. Please try again.',
+            };
+
+            ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                    content: Text(message),
+                    action: error.code == 'user-not-found'
+                        ? SnackBarAction(
+                            label: 'REGISTER',
+                            onPressed: () {
+                                Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                        builder: (context) => const RegisterScreen(),
+                                    ),
+                                );
+                            },
+                        )
+                        : null,
+                ),
+            );
+        } catch (_) {
+            if (!mounted) return;
+            ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Unable to log in right now. Please try again.')),
+            );
+        } finally {
+            if (mounted) setState(() => isLoading = false);
+        }
+    }
 
     @override
     Widget build(BuildContext context) {
@@ -167,10 +220,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                         width: double.infinity,
                                         height: 50,
                                         child: ElevatedButton(
-                                            onPressed: email.trim().isNotEmpty && password.trim().isNotEmpty
-                                                ? () {
-                                                    // Handle login logic here
-                                                }
+                                            onPressed: email.trim().isNotEmpty && password.isNotEmpty && !isLoading
+                                                ? _login
                                                 : null,
                                             style: ElevatedButton.styleFrom(
                                                 backgroundColor: AppColours.white,
@@ -181,13 +232,19 @@ class _LoginScreenState extends State<LoginScreen> {
                                                     borderRadius: BorderRadius.circular(15),
                                                 ),
                                             ),
-                                            child: const Text(
-                                                'LOGIN',
-                                                style: TextStyle(
-                                                    fontSize: 18,
-                                                    fontWeight: FontWeight.bold,
+                                            child: isLoading
+                                                ? const SizedBox(
+                                                    width: 22,
+                                                    height: 22,
+                                                    child: CircularProgressIndicator(strokeWidth: 2),
+                                                )
+                                                : const Text(
+                                                    'LOGIN',
+                                                    style: TextStyle(
+                                                        fontSize: 18,
+                                                        fontWeight: FontWeight.bold,
+                                                    ),
                                                 ),
-                                            ),
                                         ),
                                     ),
                                 ),
