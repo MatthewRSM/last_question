@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../theme/app_colours.dart';
 
@@ -18,15 +19,31 @@ class _RegisterScreenState extends State<RegisterScreen> {
     String password = '';
     String confirmPassword = '';
     bool isLoading = false;
+    User? pendingProfileUser;
 
     Future<void> _register() async {
         setState(() => isLoading = true);
 
         try {
-            await FirebaseAuth.instance.createUserWithEmailAndPassword(
-                email: email.trim(),
-                password: password,
-            );
+            final user = pendingProfileUser ??
+                (await FirebaseAuth.instance.createUserWithEmailAndPassword(
+                    email: email.trim(),
+                    password: password,
+                )).user;
+
+            if (user == null) {
+                throw Exception('Firebase did not return the created user.');
+            }
+
+            // Keep the user so a Firestore failure can be retried without
+            // attempting to create the same Auth account again.
+            pendingProfileUser = user;
+            await FirebaseFirestore.instance.collection('users').doc(user.uid).set({
+                'displayName': displayName.trim(),
+                'darkMode': false,
+                'soundEffects': true,
+                'backgroundMusic': false,
+            });
 
             if (!mounted) return;
             Navigator.pop(context);
@@ -55,8 +72,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
         } catch (_) {
             if (!mounted) return;
             ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                    content: Text('Unable to create your account right now. Please try again.'),
+                SnackBar(
+                    content: Text(
+                        pendingProfileUser != null
+                            ? 'Account created, but its Firestore profile could not be saved. Tap retry to try again.'
+                            : 'Unable to create your account right now. Please try again.',
+                    ),
                 ),
             );
         } finally {
@@ -69,7 +90,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
         bool passwordsMatch = password == confirmPassword;
 
-        bool canRegister = email.trim().isNotEmpty &&
+        bool canRegister = displayName.trim().isNotEmpty &&
+            email.trim().isNotEmpty &&
             password.isNotEmpty &&
             confirmPassword.isNotEmpty &&
             passwordsMatch &&
@@ -340,8 +362,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                                 height: 22,
                                                 child: CircularProgressIndicator(strokeWidth: 2),
                                             )
-                                            : const Text(
-                                                'REGISTER',
+                                            : Text(
+                                                pendingProfileUser == null
+                                                    ? 'REGISTER'
+                                                    : 'RETRY PROFILE SAVE',
                                                 style: TextStyle(
                                                     fontSize: 18,
                                                     fontWeight: FontWeight.bold,
