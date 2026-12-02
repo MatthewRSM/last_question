@@ -30,6 +30,9 @@ class _QuizScreenState extends State<QuizScreen> {
 
     final TriviaApi triviaApi = TriviaApi();
     bool isLoading = true;
+    bool isFetchingMore = false;
+    bool noMoreQuestions = false;
+    bool gameOverDialogShown = false;
 
     List<TriviaQuestion> questions = [];
     List<String> shuffledAnswers = [];
@@ -40,7 +43,6 @@ class _QuizScreenState extends State<QuizScreen> {
 
         super.initState();
         remainingSeconds = maxSeconds;
-        startTimer();
         loadTriviaQuestions();
 
     }
@@ -56,24 +58,47 @@ class _QuizScreenState extends State<QuizScreen> {
 
     // Fetch trivia questions
     Future<void> loadTriviaQuestions() async {
-        
+        if (isFetchingMore || noMoreQuestions) return;
+        setState(() => isFetchingMore = true);
+
         try {
-            questions = await triviaApi.fetchTriviaQuestions(
-                // Fetch 25 questions based on the selected difficulty and category
-                amount: 25,
+            final newQuestions = await triviaApi.fetchTriviaQuestions(
+                // OpenTDB allows up to 50 questions per request.
+                amount: 50,
                 difficulty: widget.difficulty.toLowerCase(),
                 categoryId: widget.categoryId,
             );
 
-            if (questions.isNotEmpty) {
-                shuffleAnswers();
+            if (!mounted) return;
+            final wasWaitingForQuestion = currentQuestionIndex >= questions.length;
+            setState(() {
+                questions.addAll(newQuestions);
+                noMoreQuestions = newQuestions.isEmpty;
+                isLoading = false;
+                isFetchingMore = false;
+
+                if (questions.isNotEmpty && currentQuestionIndex < questions.length &&
+                    (wasWaitingForQuestion || shuffledAnswers.isEmpty)) {
+                    shuffleAnswers();
+                }
+            });
+
+            if (wasWaitingForQuestion && questions.isNotEmpty) {
+                remainingSeconds = maxSeconds;
+                startTimer();
+            } else if (currentQuestionIndex == 0 && questions.isNotEmpty && gameTimer == null) {
+                startTimer();
+            } else if (wasWaitingForQuestion && noMoreQuestions) {
+                showGameOverDialog(null);
             }
         } catch (e) {
             print('Error loading questions: $e');
-        } finally {
-            setState(() {
-                isLoading = false;
-            });
+            if (mounted) {
+                setState(() {
+                    isLoading = false;
+                    isFetchingMore = false;
+                });
+            }
         }
 
     }
@@ -108,6 +133,7 @@ class _QuizScreenState extends State<QuizScreen> {
                 }
                 if (remainingSeconds <= 0) {
                     timer.cancel();
+                    if (currentQuestionIndex >= questions.length) return;
                     setState(() {
                         remainingSeconds = 0;
                         isGameOver = true;
@@ -124,7 +150,10 @@ class _QuizScreenState extends State<QuizScreen> {
 
     }
 
-    void showGameOverDialog(String correctAnswer) {
+    void showGameOverDialog(String? correctAnswer) {
+
+        if (gameOverDialogShown || !mounted) return;
+        gameOverDialogShown = true;
         
         gameTimer?.cancel();
 
@@ -134,7 +163,11 @@ class _QuizScreenState extends State<QuizScreen> {
             builder: (context) {
                 return AlertDialog(
                     title: const Text('Game Over!'),
-                    content: Text('Final Score: $score\nCorrect Answer: $correctAnswer'),
+                    content: Text(
+                        correctAnswer == null
+                            ? 'No more questions are available for this category and difficulty.\nFinal Score: $score'
+                            : 'Final Score: $score\nCorrect Answer: $correctAnswer',
+                    ),
                     actions: [
                         TextButton(
                             onPressed: () {
@@ -152,8 +185,42 @@ class _QuizScreenState extends State<QuizScreen> {
 
     }
 
+    void handleAnswer(String answer) {
+        final question = questions[currentQuestionIndex];
+        if (answer != question.correctAnswer) {
+            setState(() => isGameOver = true);
+            showGameOverDialog(question.correctAnswer);
+            return;
+        }
+
+        final nextQuestionIndex = currentQuestionIndex + 1;
+        setState(() {
+            score++;
+            currentQuestionIndex = nextQuestionIndex;
+            remainingSeconds = maxSeconds;
+            if (currentQuestionIndex < questions.length) {
+                shuffleAnswers();
+            } else {
+                shuffledAnswers = [];
+            }
+        });
+
+        if (currentQuestionIndex < questions.length) {
+            startTimer();
+        } else {
+            gameTimer?.cancel();
+        }
+
+        if (noMoreQuestions && currentQuestionIndex >= questions.length) {
+            showGameOverDialog(null);
+        } else if (!noMoreQuestions && questions.length - currentQuestionIndex <= 5) {
+            loadTriviaQuestions();
+        }
+    }
+
     @override
     Widget build(BuildContext context) {
+        final hasCurrentQuestion = currentQuestionIndex < questions.length;
         return Scaffold(
             backgroundColor: AppColours.background,
             body: SafeArea(
@@ -189,9 +256,9 @@ class _QuizScreenState extends State<QuizScreen> {
                                             // Display the question text or a loading indicator
                                             if (isLoading)
                                                 const CircularProgressIndicator()
-                                            else if (questions.isEmpty)
+                                            else if (!hasCurrentQuestion)
                                                 const Text(
-                                                    'Unable to load questions. Please try again.',
+                                                    'Waiting for more questions...',
                                                     style: TextStyle(color: AppColours.white),
                                                 )
                                             else
@@ -210,11 +277,15 @@ class _QuizScreenState extends State<QuizScreen> {
                                 // Display answer buttons or a loading indicator
                                 if (isLoading)
                                     const CircularProgressIndicator()
-                                else if (questions.isEmpty)
-                                    const Text(
-                                        'Unable to load questions. Please try again.',
-                                        style: TextStyle(color: AppColours.white),
-                                    )
+                                else if (!hasCurrentQuestion)
+                                    isFetchingMore
+                                        ? const CircularProgressIndicator()
+                                        : noMoreQuestions
+                                            ? const Text('No more questions available.')
+                                            : ElevatedButton(
+                                                onPressed: loadTriviaQuestions,
+                                                child: const Text('RETRY LOADING QUESTIONS'),
+                                            )
                                 else
                                     Column(
                                         children: shuffledAnswers.map((answer) {
@@ -224,26 +295,7 @@ class _QuizScreenState extends State<QuizScreen> {
                                                     width: double.infinity,
                                                     height: 60,
                                                     child: ElevatedButton(
-                                                        onPressed: () {
-                                                            // Correct answer
-                                                            if (answer == questions[currentQuestionIndex].correctAnswer) {
-                                                                setState(() {
-                                                                    score++;
-                                                                    currentQuestionIndex++;
-                                                                    remainingSeconds = maxSeconds;
-                                                                });
-                                                                
-                                                                shuffleAnswers();
-                                                            }
-                                                            // Game Over
-                                                            else {
-                                                                setState(() {
-                                                                    isGameOver = true;
-                                                                });
-
-                                                                showGameOverDialog(questions[currentQuestionIndex].correctAnswer);
-                                                            }
-                                                        },
+                                                        onPressed: () => handleAnswer(answer),
                                                         style: ElevatedButton.styleFrom(
                                                             backgroundColor: AppColours.white,
                                                             foregroundColor: AppColours.foreground,
