@@ -98,7 +98,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             !isLoading;
 
         return Scaffold(
-            backgroundColor: AppColours.background,
+            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
             body: SafeArea(
                 child: SingleChildScrollView(
                     child: Column(

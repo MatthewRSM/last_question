@@ -18,7 +18,7 @@ class _QuizSetupScreenState extends State<QuizSetupScreen> {
     @override
     Widget build(BuildContext context) {
         return Scaffold(
-            backgroundColor: AppColours.background,
+            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
             body: SafeArea(
                 child: Stack(
                     children: [

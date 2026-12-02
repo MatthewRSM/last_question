@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../theme/app_colours.dart';
+import '../theme/app_theme.dart';
 
 class SettingsScreen extends StatefulWidget {
 
@@ -20,7 +21,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     @override
     Widget build(BuildContext context) {
         return Scaffold(
-            backgroundColor: AppColours.background,
+            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
             body: SafeArea (
                 child: Stack(
                     children: [
@@ -115,12 +116,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                             // Dark Mode Switch
                                             SwitchListTile(
                                                 title: const Text('Dark Mode'),
-                                                value: darkModeEnabled,
-                                                activeTrackColor: AppColours.foreground,
+                                                value: AppTheme.themeMode.value == ThemeMode.dark,
                                                 onChanged: (value) {
-                                                    setState(() {
-                                                        darkModeEnabled = value;
-                                                    });
+                                                    AppTheme.themeMode.value = value ? ThemeMode.dark : ThemeMode.light;
                                                 },
                                             ),
                                             // Spacing

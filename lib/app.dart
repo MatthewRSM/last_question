@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'theme/app_colours.dart';
 import 'screens/home_screen.dart';
+import 'theme/app_theme.dart';
 
 class LastQuestionApp extends StatelessWidget {
 
@@ -8,15 +9,21 @@ class LastQuestionApp extends StatelessWidget {
 
     @override
     Widget build(BuildContext context) {
-        return MaterialApp(
-            title: 'Last Question',
-            debugShowCheckedModeBanner: false,
-            theme: ThemeData(
-                useMaterial3: true,
-                fontFamily: 'Roboto',
-                scaffoldBackgroundColor: AppColours.background,
-            ),
-            home: const HomeScreen(),
+        return ValueListenableBuilder<ThemeMode>(
+            valueListenable: AppTheme.themeMode,
+            builder: (context, currentTheme, child) {
+
+                return MaterialApp(
+                    title: 'Last Question',
+                    debugShowCheckedModeBanner: false,
+
+                    theme: AppTheme.lightTheme,
+                    darkTheme: AppTheme.darkTheme,
+                    themeMode: currentTheme,
+
+                    home: const HomeScreen(),
+                );
+            },
         );
     }
 

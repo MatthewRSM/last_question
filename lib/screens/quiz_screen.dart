@@ -222,7 +222,7 @@ class _QuizScreenState extends State<QuizScreen> {
     Widget build(BuildContext context) {
         final hasCurrentQuestion = currentQuestionIndex < questions.length;
         return Scaffold(
-            backgroundColor: AppColours.background,
+            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
             body: SafeArea(
                 child: Stack(
                     children: [

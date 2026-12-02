@@ -30,7 +30,7 @@ class HomeScreen extends StatelessWidget {
                 final isLoggedIn = snapshot.data != null;
 
                 return Scaffold(
-            backgroundColor: AppColours.background,
+            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
             body: SafeArea(
                 child: Stack(
                     children: [
