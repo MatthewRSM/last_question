@@ -65,7 +65,7 @@ class TriviaApi {
         while (true) {
             final response = await http.get(uri);
 
-            final Map<String, dynamic>? data;
+            Map<String, dynamic>? data;
             try {
                 data = jsonDecode(response.body) as Map<String, dynamic>;
             } on FormatException {
