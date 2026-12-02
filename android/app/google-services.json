@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "989519662904",
+    "project_id": "last-question-appdb",
+    "storage_bucket": "last-question-appdb.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:989519662904:android:da72b35a0712f78993bbcd",
+        "android_client_info": {
+          "package_name": "com.lastquestion.last_question"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDsI53M8ORoDbigBVO1WmVilhmhwBxXtyU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
