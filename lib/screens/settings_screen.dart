@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../theme/app_colours.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -139,8 +140,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                             ListTile(
                                                 leading: const Icon(Icons.logout),
                                                 title: const Text('Log Out'),
-                                                onTap: () {
-                                                    // Firebase logout will go here
+                                                onTap: () async {
+                                                    try {
+                                                        await FirebaseAuth.instance.signOut();
+                                                        if (context.mounted) {
+                                                            Navigator.pop(context);
+                                                        }
+                                                    } on FirebaseAuthException {
+                                                        if (context.mounted) {
+                                                            ScaffoldMessenger.of(context).showSnackBar(
+                                                                const SnackBar(
+                                                                    content: Text('Unable to log out. Please try again.'),
+                                                                ),
+                                                            );
+                                                        }
+                                                    }
                                                 },
                                             ),
                                         ],
