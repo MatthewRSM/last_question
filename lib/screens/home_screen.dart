@@ -55,18 +55,15 @@ class HomeScreen extends StatelessWidget {
                                         ],
                                     ),
                                 ),
-                                // Spacing
                                 const SizedBox(height: 50),
-                                // Log In / Register Button
-                                Padding (
-                                    padding: const EdgeInsets.symmetric(horizontal: 40),
-                                    child: SizedBox(
-                                        width: double.infinity,
-                                        height: 60,
-                                        child: ElevatedButton(
-                                            onPressed: isLoggedIn 
-                                                ? null
-                                                : () {
+                                if (!isLoggedIn)
+                                    Padding (
+                                        padding: const EdgeInsets.symmetric(horizontal: 40),
+                                        child: SizedBox(
+                                            width: double.infinity,
+                                            height: 60,
+                                            child: ElevatedButton(
+                                                onPressed: () {
                                                     Navigator.push(
                                                         context,
                                                         MaterialPageRoute(
@@ -74,65 +71,59 @@ class HomeScreen extends StatelessWidget {
                                                         ),
                                                     );
                                                 },
-                                            style: ElevatedButton.styleFrom(
-                                                backgroundColor: AppColours.white,
-                                                foregroundColor: AppColours.foreground,
-                                                disabledBackgroundColor: AppColours.white.withOpacity(0.5),
-                                                disabledForegroundColor: AppColours.foreground.withOpacity(0.5),
-                                                shape: RoundedRectangleBorder(
-                                                    borderRadius: BorderRadius.circular(15),
+                                                style: ElevatedButton.styleFrom(
+                                                    backgroundColor: AppColours.white,
+                                                    foregroundColor: AppColours.foreground,
+                                                    shape: RoundedRectangleBorder(
+                                                        borderRadius: BorderRadius.circular(15),
+                                                    ),
+                                                    elevation: 0,
                                                 ),
-                                                elevation: 0,
-                                            ),
-                                            child: const Text(
-                                                'LOG IN / REGISTER',
-                                                style: TextStyle(
-                                                    fontSize: 18,
-                                                    fontWeight: FontWeight.bold,
-                                                    letterSpacing: 1,
+                                                child: const Text(
+                                                    'LOG IN / REGISTER',
+                                                    style: TextStyle(
+                                                        fontSize: 18,
+                                                        fontWeight: FontWeight.bold,
+                                                        letterSpacing: 1,
+                                                    ),
                                                 ),
                                             ),
                                         ),
                                     ),
-                                ),
-                                // Spacing
-                                const SizedBox(height: 15),
-                                // Setup Quiz Button
-                                Padding (
-                                    padding: const EdgeInsets.symmetric(horizontal: 40),
-                                    child: SizedBox(
-                                        width: double.infinity,
-                                        height: 60,
-                                        child: ElevatedButton(
-                                            onPressed: isLoggedIn 
-                                                ? () {
+                                if (isLoggedIn)
+                                    Padding (
+                                        padding: const EdgeInsets.symmetric(horizontal: 40),
+                                        child: SizedBox(
+                                            width: double.infinity,
+                                            height: 60,
+                                            child: ElevatedButton(
+                                                onPressed: () {
                                                     Navigator.push(
                                                         context,
                                                         MaterialPageRoute(
                                                             builder: (context) => QuizSetupScreen(),    
                                                         ),
                                                     );
-                                                }
-                                                : null,
-                                            style: ElevatedButton.styleFrom(
-                                                backgroundColor: AppColours.white,
-                                                foregroundColor: AppColours.foreground,
-                                                shape: RoundedRectangleBorder(
-                                                    borderRadius: BorderRadius.circular(15),
+                                                },
+                                                style: ElevatedButton.styleFrom(
+                                                    backgroundColor: AppColours.white,
+                                                    foregroundColor: AppColours.foreground,
+                                                    shape: RoundedRectangleBorder(
+                                                        borderRadius: BorderRadius.circular(15),
+                                                    ),
+                                                    elevation: 0,
                                                 ),
-                                                elevation: 0,
-                                            ),
-                                            child: const Text(
-                                                'SETUP QUIZ',
-                                                style: TextStyle(
-                                                    fontSize: 18,
-                                                    fontWeight: FontWeight.bold,
-                                                    letterSpacing: 1,
+                                                child: const Text(
+                                                    'SETUP QUIZ',
+                                                    style: TextStyle(
+                                                        fontSize: 18,
+                                                        fontWeight: FontWeight.bold,
+                                                        letterSpacing: 1,
+                                                    ),
                                                 ),
                                             ),
                                         ),
                                     ),
-                                ),
                                 // Spacing
                                 const SizedBox(height: 15),
                                 // Leaderboard Button
