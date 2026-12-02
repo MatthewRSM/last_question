@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../theme/app_colours.dart';
 import '../data/trivia_question.dart';
 import '../data/trivia_api.dart';
 import 'dart:async';
+
+enum _LeaderboardSaveResult { saved, notNewHighScore, failed }
 
 class QuizScreen extends StatefulWidget {
     
@@ -33,6 +37,7 @@ class _QuizScreenState extends State<QuizScreen> {
     bool isFetchingMore = false;
     bool noMoreQuestions = false;
     bool gameOverDialogShown = false;
+    _LeaderboardSaveResult leaderboardSaveResult = _LeaderboardSaveResult.failed;
 
     List<TriviaQuestion> questions = [];
     List<String> shuffledAnswers = [];
@@ -157,17 +162,29 @@ class _QuizScreenState extends State<QuizScreen> {
         
         gameTimer?.cancel();
 
+        _saveScoreAndShowDialog(correctAnswer);
+
+    }
+
+    Future<void> _saveScoreAndShowDialog(String? correctAnswer) async {
+        leaderboardSaveResult = await _saveLeaderboardScore();
+        if (!mounted) return;
+        final questionSummary = correctAnswer == null
+            ? 'No more questions are available for this category and difficulty.\n'
+            : 'Correct Answer: $correctAnswer\n';
+        final saveSummary = switch (leaderboardSaveResult) {
+            _LeaderboardSaveResult.saved => 'New high score saved to the leaderboard.',
+            _LeaderboardSaveResult.notNewHighScore => 'Your score did not beat your existing high score.',
+            _LeaderboardSaveResult.failed => 'Score could not be saved to the leaderboard.',
+        };
+
         showDialog(
             context: context,
             barrierDismissible: false,
             builder: (context) {
                 return AlertDialog(
                     title: const Text('Game Over!'),
-                    content: Text(
-                        correctAnswer == null
-                            ? 'No more questions are available for this category and difficulty.\nFinal Score: $score'
-                            : 'Final Score: $score\nCorrect Answer: $correctAnswer',
-                    ),
+                    content: Text('${questionSummary}Final Score: $score\n$saveSummary'),
                     actions: [
                         TextButton(
                             onPressed: () {
@@ -183,6 +200,54 @@ class _QuizScreenState extends State<QuizScreen> {
             },
         );
 
+    }
+
+    Future<_LeaderboardSaveResult> _saveLeaderboardScore() async {
+        final user = FirebaseAuth.instance.currentUser;
+        if (user == null) return _LeaderboardSaveResult.failed;
+
+        final difficulty = widget.difficulty.isEmpty
+            ? widget.difficulty
+            : '${widget.difficulty[0].toUpperCase()}${widget.difficulty.substring(1).toLowerCase()}';
+
+        try {
+            final matchingScores = await FirebaseFirestore.instance
+                .collection('leaderboard')
+                .where('userID', isEqualTo: user.uid)
+                .where('category', isEqualTo: widget.categoryName)
+                .get();
+
+            var currentHighScore = -1;
+            QueryDocumentSnapshot<Map<String, dynamic>>? highScoreDocument;
+            for (final document in matchingScores.docs) {
+                final storedScore = document.data()['score'];
+                if (storedScore is num && storedScore > currentHighScore) {
+                    currentHighScore = storedScore.toInt();
+                    highScoreDocument = document;
+                }
+            }
+
+            if (score <= currentHighScore) {
+                return _LeaderboardSaveResult.notNewHighScore;
+            }
+
+            final newScoreData = {
+                'category': widget.categoryName,
+                'difficulty': difficulty,
+                'score': score,
+                'userID': user.uid,
+            };
+
+            if (highScoreDocument == null) {
+                await FirebaseFirestore.instance.collection('leaderboard').add(newScoreData);
+            } else {
+                await highScoreDocument.reference.update(newScoreData);
+            }
+            return _LeaderboardSaveResult.saved;
+        } catch (error) {
+            debugPrint('Failed to save leaderboard score: $error');
+            return _LeaderboardSaveResult.failed;
+        }
     }
 
     void handleAnswer(String answer) {
