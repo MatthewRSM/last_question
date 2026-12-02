@@ -7,6 +7,7 @@ import 'trivia_question.dart';
 
 class TriviaApi {
     static const String _baseUrl = 'https://opentdb.com';
+    static const Duration _rateLimitPause = Duration(seconds: 5);
 
     /// Fetches up to 50 questions, reducing the batch if the selected query
     /// does not have that many available.
@@ -31,8 +32,10 @@ class TriviaApi {
 
             if (responseCode == 1) {
                 // Some category/difficulty combinations have fewer than 50
-                // questions. Retry with a smaller batch until it can be served.
+                // questions. Retry with a smaller batch, respecting OpenTDB's
+                // per-IP request limit between these fallback calls.
                 if (batchSize == 1) return [];
+                await Future<void>.delayed(_rateLimitPause);
                 batchSize = (batchSize / 2).floor();
                 continue;
             }
@@ -58,22 +61,35 @@ class TriviaApi {
     }
 
     Future<Map<String, dynamic>> _getJson(Uri uri) async {
-        final response = await http.get(uri);
+        var rateLimitRetries = 0;
+        while (true) {
+            final response = await http.get(uri);
 
-        final Map<String, dynamic> data;
-        try {
-            data = jsonDecode(response.body) as Map<String, dynamic>;
-        } on FormatException {
-            throw Exception('OpenTDB returned an invalid response');
-        }
+            final Map<String, dynamic>? data;
+            try {
+                data = jsonDecode(response.body) as Map<String, dynamic>;
+            } on FormatException {
+                if (response.statusCode == 429) {
+                    data = null;
+                } else {
+                    throw Exception('OpenTDB returned an invalid response');
+                }
+            }
 
-        if (data['response_code'] == 5 || response.statusCode == 429) {
-            throw Exception('OpenTDB rate limit reached. Try again shortly.');
+            if (response.statusCode == 429 || data?['response_code'] == 5) {
+                rateLimitRetries++;
+                if (rateLimitRetries > 2) {
+                    throw Exception('OpenTDB rate limit reached after retries.');
+                }
+                await Future<void>.delayed(_rateLimitPause);
+                continue;
+            }
+            if (response.statusCode != 200) {
+                throw Exception('OpenTDB request failed (${response.statusCode})');
+            }
+
+            return data!;
         }
-        if (response.statusCode != 200) {
-            throw Exception('OpenTDB request failed (${response.statusCode})');
-        }
-        return data;
     }
 
     String _decodeHtml(String text) => parse(text).documentElement!.text;
