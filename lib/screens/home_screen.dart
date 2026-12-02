@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../theme/app_colours.dart';
 import 'quiz_setup_screen.dart';
 import 'login_screen.dart';
@@ -9,11 +10,26 @@ class HomeScreen extends StatelessWidget {
 
     const HomeScreen({super.key});
 
-    static bool isLoggedIn = false; // Replace with actual login status check
-
     @override
     Widget build(BuildContext context) {
-        return Scaffold(
+        return StreamBuilder<User?>(
+            stream: FirebaseAuth.instance.authStateChanges(),
+            builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Scaffold(
+                        body: Center(child: CircularProgressIndicator()),
+                    );
+                }
+
+                if (snapshot.hasError) {
+                    return const Scaffold(
+                        body: Center(child: Text('Unable to check sign-in status.')),
+                    );
+                }
+
+                final isLoggedIn = snapshot.data != null;
+
+                return Scaffold(
             backgroundColor: AppColours.background,
             body: SafeArea(
                 child: Stack(
@@ -204,6 +220,8 @@ class HomeScreen extends StatelessWidget {
                     ],
                 ),
             ),
+                );
+            },
         );
     }
 }
