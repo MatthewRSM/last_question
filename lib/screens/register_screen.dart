@@ -13,6 +13,7 @@ class RegisterScreen extends StatefulWidget {
 
 class _RegisterScreenState extends State<RegisterScreen> {
 
+    String displayName = '';
     String email = '';
     String password = '';
     String confirmPassword = '';
@@ -124,6 +125,50 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             ),
                             // Spacing
                             const SizedBox(height: 50),
+                            // Display Name Text Field
+                            Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 30),
+                                child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                        // Label
+                                        const Text(
+                                            'DISPLAY NAME',
+                                            style: TextStyle(
+                                                color: AppColours.foreground,
+                                                fontSize: 18,
+                                                fontWeight: FontWeight.bold,
+                                            ),
+                                        ),
+                                        // Spacing
+                                        const SizedBox(height: 12),
+                                        // Text Field
+                                        Container(
+                                            decoration: BoxDecoration(
+                                                color: AppColours.white,
+                                                borderRadius: BorderRadius.circular(10),
+                                            ),
+                                            child: TextField(
+                                                onChanged: (value) {
+                                                    setState(() {
+                                                        displayName = value;
+                                                    });
+                                                },
+                                                decoration: const InputDecoration(
+                                                    contentPadding: EdgeInsets.symmetric(
+                                                        horizontal: 20,
+                                                        vertical: 15,
+                                                    ),
+                                                    border: InputBorder.none,
+                                                    hintText: 'Enter your display name',
+                                                ),
+                                            ),
+                                        ),
+                                    ],
+                                ),
+                            ),
+                            // Spacing
+                            const SizedBox(height: 20),
                             // Email Text Field
                             Padding(
                                 padding: const EdgeInsets.symmetric(horizontal: 30),
