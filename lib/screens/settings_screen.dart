@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import '../theme/app_colours.dart';
 import '../theme/app_theme.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -20,8 +19,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     @override
     Widget build(BuildContext context) {
+        final colours = Theme.of(context).extension<AppThemeColours>()!;
+
         return Scaffold(
-            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+            backgroundColor: colours.background,
             body: SafeArea (
                 child: Stack(
                     children: [
@@ -34,8 +35,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                         vertical: 35,
                                         horizontal: 20,
                                     ),
-                                    decoration: const BoxDecoration(
-                                        color: AppColours.foreground,
+                                    decoration: BoxDecoration(
+                                        color: colours.foreground,
                                         borderRadius: BorderRadius.vertical(
                                             bottom: Radius.circular(30),
                                         ),
@@ -47,18 +48,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                                 onPressed: () {
                                                     Navigator.pop(context);
                                                 },
-                                                icon: const Icon(
+                                                icon: Icon(
                                                     Icons.arrow_back,
-                                                    color: AppColours.white,
+                                                    color: colours.primaryText,
                                                 ),
                                             ),
                                             // Header Text
-                                            const Expanded(
+                                            Expanded(
                                                 child: Text(
                                                     'Settings',
                                                     textAlign: TextAlign.center,
                                                     style: TextStyle(
-                                                        color: AppColours.white,
+                                                        color: colours.primaryText,
                                                         fontSize: 34,
                                                         fontWeight: FontWeight.bold,
                                                     ),
@@ -77,10 +78,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                         padding: const EdgeInsets.all(25),
                                         children: [
                                             // Preferences Header
-                                            const Text(
+                                            Text(
                                                 'PREFERENCES',
                                                 style: TextStyle(
-                                                    color: AppColours.foreground,
+                                                    color: colours.secondaryText,
                                                     fontSize: 24,
                                                     fontWeight: FontWeight.bold,
                                                 ),
@@ -91,7 +92,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                             SwitchListTile(
                                                 title: const Text('Background Music'),
                                                 value: musicEnabled,
-                                                activeTrackColor: AppColours.foreground,
+                                                activeTrackColor: colours.foreground,
+                                                activeThumbColor: colours.primaryText,
                                                 onChanged: (value) {
                                                     setState(() {
                                                         musicEnabled = value;
@@ -104,7 +106,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                             SwitchListTile(
                                                 title: const Text('Sound Effects'),
                                                 value: soundEffectsEnabled,
-                                                activeTrackColor: AppColours.foreground,
+                                                activeTrackColor: colours.foreground,
+                                                activeThumbColor: colours.primaryText,
                                                 onChanged: (value) {
                                                     setState(() {
                                                         soundEffectsEnabled = value;
@@ -117,6 +120,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                             SwitchListTile(
                                                 title: const Text('Dark Mode'),
                                                 value: AppTheme.themeMode.value == ThemeMode.dark,
+                                                activeTrackColor: colours.foreground,
+                                                activeThumbColor: colours.primaryText,
                                                 onChanged: (value) {
                                                     AppTheme.themeMode.value = value ? ThemeMode.dark : ThemeMode.light;
                                                 },
@@ -124,10 +129,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                             // Spacing
                                             const Divider(height: 35),
                                             // Account Header
-                                            const Text(
+                                            Text(
                                                 'ACCOUNT',
                                                 style: TextStyle(
-                                                    color: AppColours.foreground,
+                                                    color: colours.secondaryText,
                                                     fontSize: 18,
                                                     fontWeight: FontWeight.bold,
                                                 ),

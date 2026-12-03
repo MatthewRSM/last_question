@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import '../theme/app_colours.dart';
+import '../theme/app_theme.dart';
 
 class RegisterScreen extends StatefulWidget {
 
@@ -87,6 +87,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     @override
     Widget build(BuildContext context) {
+        final colours = Theme.of(context).extension<AppThemeColours>()!;
 
         bool passwordsMatch = password == confirmPassword;
 
@@ -98,7 +99,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             !isLoading;
 
         return Scaffold(
-            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+            backgroundColor: colours.background,
             body: SafeArea(
                 child: SingleChildScrollView(
                     child: Column(
@@ -110,8 +111,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                     vertical: 35,
                                     horizontal: 20,
                                 ),
-                                decoration: const BoxDecoration(
-                                    color: AppColours.foreground,
+                                decoration: BoxDecoration(
+                                    color: colours.foreground,
                                     borderRadius: BorderRadius.vertical(
                                         bottom: Radius.circular(30),
                                     ),
@@ -123,18 +124,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                             onPressed: () {
                                                 Navigator.pop(context);
                                             },
-                                            icon: const Icon(
+                                            icon: Icon(
                                                 Icons.arrow_back,
-                                                color: AppColours.white,
+                                                color: colours.primaryText,
                                             ),
                                         ),
                                         // Header Text
-                                        const Expanded(
+                                        Expanded(
                                             child: Text(
                                                 'Register',
                                                 textAlign: TextAlign.center,
                                                 style: TextStyle(
-                                                    color: AppColours.white,
+                                                    color: colours.primaryText,
                                                     fontSize: 34,
                                                     fontWeight: FontWeight.bold,
                                                 ),
@@ -154,10 +155,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                         // Label
-                                        const Text(
+                                        Text(
                                             'DISPLAY NAME',
                                             style: TextStyle(
-                                                color: AppColours.foreground,
+                                                color: colours.secondaryText,
                                                 fontSize: 18,
                                                 fontWeight: FontWeight.bold,
                                             ),
@@ -167,7 +168,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                         // Text Field
                                         Container(
                                             decoration: BoxDecoration(
-                                                color: AppColours.white,
+                                                color: colours.surface,
                                                 borderRadius: BorderRadius.circular(10),
                                             ),
                                             child: TextField(
@@ -198,10 +199,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                         // Label
-                                        const Text(
+                                        Text(
                                             'EMAIL',
                                             style: TextStyle(
-                                                color: AppColours.foreground,
+                                                color: colours.secondaryText,
                                                 fontSize: 18,
                                                 fontWeight: FontWeight.bold,
                                             ),
@@ -211,7 +212,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                         // Text Field
                                         Container(
                                             decoration: BoxDecoration(
-                                                color: AppColours.white,
+                                                color: colours.surface,
                                                 borderRadius: BorderRadius.circular(10),
                                             ),
                                             child: TextField(
@@ -242,10 +243,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                         // Label
-                                        const Text(
+                                        Text(
                                             'PASSWORD',
                                             style: TextStyle(
-                                                color: AppColours.foreground,
+                                                color: colours.secondaryText,
                                                 fontSize: 18,
                                                 fontWeight: FontWeight.bold,
                                             ),
@@ -255,7 +256,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                         // Text Field
                                         Container(
                                             decoration: BoxDecoration(
-                                                color: AppColours.white,
+                                                color: colours.surface,
                                                 borderRadius: BorderRadius.circular(10),
                                             ),
                                             child: TextField(
@@ -287,10 +288,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                         // Label
-                                        const Text(
+                                        Text(
                                             'CONFIRM PASSWORD',
                                             style: TextStyle(
-                                                color: AppColours.foreground,
+                                                color: colours.secondaryText,
                                                 fontSize: 18,
                                                 fontWeight: FontWeight.bold,
                                             ),
@@ -300,7 +301,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                         // Text Field
                                         Container(
                                             decoration: BoxDecoration(
-                                                color: AppColours.white,
+                                                color: colours.surface,
                                                 borderRadius: BorderRadius.circular(10),
                                             ),
                                             child: TextField(
@@ -346,12 +347,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                     child: ElevatedButton(
                                         onPressed: canRegister ? _register : null,
                                         style: ElevatedButton.styleFrom(
-                                            backgroundColor: AppColours.white,
-                                            foregroundColor: AppColours.foreground,
+                                            backgroundColor: colours.surface,
+                                            foregroundColor: colours.secondaryText,
                                             disabledBackgroundColor:
-                                                AppColours.white.withOpacity(0.5),
+                                                colours.surface.withValues(alpha: 0.5),
                                             disabledForegroundColor:
-                                                AppColours.foreground.withOpacity(0.5),
+                                                colours.secondaryText.withValues(alpha: 0.5),
                                             shape: RoundedRectangleBorder(
                                                 borderRadius: BorderRadius.circular(15),
                                             ),
@@ -381,10 +382,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 onPressed: () {
                                     Navigator.pop(context);
                                 },
-                                child: const Text(
+                                child: Text(
                                     'Already have an account? Login',
                                     style: TextStyle(
-                                        color: AppColours.foreground,
+                                        color: colours.secondaryText,
                                         fontWeight: FontWeight.bold,
                                     ),
                                 ),

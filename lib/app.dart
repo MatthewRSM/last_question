@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'theme/app_colours.dart';
 import 'screens/home_screen.dart';
 import 'theme/app_theme.dart';
 

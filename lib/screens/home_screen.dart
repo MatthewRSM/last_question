@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import '../theme/app_colours.dart';
+import '../theme/app_theme.dart';
 import 'quiz_setup_screen.dart';
 import 'login_screen.dart';
 import 'leaderboard_screen.dart';
@@ -12,6 +12,8 @@ class HomeScreen extends StatelessWidget {
 
     @override
     Widget build(BuildContext context) {
+        final colours = Theme.of(context).extension<AppThemeColours>()!;
+
         return StreamBuilder<User?>(
             stream: FirebaseAuth.instance.authStateChanges(),
             builder: (context, snapshot) {
@@ -30,7 +32,7 @@ class HomeScreen extends StatelessWidget {
                 final isLoggedIn = snapshot.data != null;
 
                 return Scaffold(
-            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+            backgroundColor: colours.background,
             body: SafeArea(
                 child: Stack(
                     children: [
@@ -43,28 +45,28 @@ class HomeScreen extends StatelessWidget {
                                         vertical: 35,
                                         horizontal: 20,
                                     ),
-                                    decoration: const BoxDecoration(
-                                        color: AppColours.foreground,
+                                    decoration: BoxDecoration(
+                                        color: colours.foreground,
                                         borderRadius: BorderRadius.vertical(
                                             bottom: Radius.circular(30),
                                         ),
                                     ),
                                     child: Column(
                                         children: [
-                                            const Text(
+                                            Text(
                                                 'Last Question',
                                                 style: TextStyle(
-                                                    color: AppColours.white,
+                                                    color: colours.primaryText,
                                                     fontSize: 34,
                                                     fontWeight: FontWeight.bold,
                                                 ),
                                             ),
                                             // Spacing
                                             const SizedBox(height: 10),
-                                            const Text(
+                                            Text(
                                                 'How long can you survive?',
                                                 style: TextStyle(
-                                                    color: AppColours.white,
+                                                    color: colours.primaryText,
                                                     fontSize: 16,
                                                 ),
                                             ),
@@ -88,8 +90,8 @@ class HomeScreen extends StatelessWidget {
                                                     );
                                                 },
                                                 style: ElevatedButton.styleFrom(
-                                                    backgroundColor: AppColours.white,
-                                                    foregroundColor: AppColours.foreground,
+                                                    backgroundColor: colours.foreground,
+                                                    foregroundColor: colours.primaryText,
                                                     shape: RoundedRectangleBorder(
                                                         borderRadius: BorderRadius.circular(15),
                                                     ),
@@ -122,8 +124,8 @@ class HomeScreen extends StatelessWidget {
                                                     );
                                                 },
                                                 style: ElevatedButton.styleFrom(
-                                                    backgroundColor: AppColours.white,
-                                                    foregroundColor: AppColours.foreground,
+                                                    backgroundColor: colours.foreground,
+                                                    foregroundColor: colours.primaryText,
                                                     shape: RoundedRectangleBorder(
                                                         borderRadius: BorderRadius.circular(15),
                                                     ),
@@ -158,10 +160,10 @@ class HomeScreen extends StatelessWidget {
                                                 );
                                             },
                                             style: ElevatedButton.styleFrom(
-                                                backgroundColor: AppColours.foreground,
-                                                foregroundColor: AppColours.white,
-                                                disabledBackgroundColor: AppColours.foreground.withOpacity(0.5),
-                                                disabledForegroundColor: AppColours.white.withOpacity(0.5),
+                                                backgroundColor: colours.foreground,
+                                                foregroundColor: colours.primaryText,
+                                                disabledBackgroundColor: colours.foreground.withValues(alpha: 0.5),
+                                                disabledForegroundColor: colours.primaryText.withValues(alpha: 0.5),
                                                 shape: RoundedRectangleBorder(
                                                     borderRadius: BorderRadius.circular(15),
                                                 ),
@@ -201,10 +203,10 @@ class HomeScreen extends StatelessWidget {
                                         minimumSize: Size.zero,
                                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                         alignment: Alignment.center,
-                                        backgroundColor: AppColours.foreground,
-                                        foregroundColor: AppColours.white,
-                                        disabledBackgroundColor: AppColours.foreground.withOpacity(0.5),
-                                        disabledForegroundColor: AppColours.white.withOpacity(0.5),
+                                        backgroundColor: colours.foreground,
+                                        foregroundColor: colours.primaryText,
+                                        disabledBackgroundColor: colours.foreground.withValues(alpha: 0.5),
+                                        disabledForegroundColor: colours.primaryText.withValues(alpha: 0.5),
                                         shape: RoundedRectangleBorder(
                                             borderRadius: BorderRadius.circular(15),
                                         ),

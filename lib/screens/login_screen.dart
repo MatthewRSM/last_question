@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../theme/app_colours.dart';
+import '../theme/app_theme.dart';
 import 'register_screen.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -71,8 +71,10 @@ class _LoginScreenState extends State<LoginScreen> {
 
     @override
     Widget build(BuildContext context) {
+        final colours = Theme.of(context).extension<AppThemeColours>()!;
+
         return Scaffold(
-            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+            backgroundColor: colours.background,
             body: SafeArea (
                 child: Stack(
                     children: [
@@ -85,8 +87,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                         vertical: 35,
                                         horizontal: 20,
                                     ),
-                                    decoration: const BoxDecoration(
-                                        color: AppColours.foreground,
+                                    decoration: BoxDecoration(
+                                        color: colours.foreground,
                                         borderRadius: BorderRadius.vertical(
                                             bottom: Radius.circular(30),
                                         ),
@@ -98,18 +100,18 @@ class _LoginScreenState extends State<LoginScreen> {
                                                 onPressed: () {
                                                     Navigator.pop(context);
                                                 },
-                                                icon: const Icon(
+                                                icon: Icon(
                                                     Icons.arrow_back,
-                                                    color: AppColours.white,
+                                                    color: colours.primaryText,
                                                 ),
                                             ),
                                             // Header Text
-                                            const Expanded(
+                                            Expanded(
                                                 child: Text(
                                                     'Login',
                                                     textAlign: TextAlign.center,
                                                     style: TextStyle(
-                                                        color: AppColours.white,
+                                                        color: colours.primaryText,
                                                         fontSize: 34,
                                                         fontWeight: FontWeight.bold,
                                                     ),
@@ -129,10 +131,10 @@ class _LoginScreenState extends State<LoginScreen> {
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                             // Label
-                                            const Text(
+                                            Text(
                                                 'EMAIL',
                                                 style: TextStyle(
-                                                    color: AppColours.foreground,
+                                                    color: colours.secondaryText,
                                                     fontSize: 18,
                                                     fontWeight: FontWeight.bold,
                                                 ),
@@ -142,10 +144,11 @@ class _LoginScreenState extends State<LoginScreen> {
                                             // Text Field
                                             Container(
                                                 decoration: BoxDecoration(
-                                                    color: AppColours.white,
+                                                    color: colours.surface,
                                                     borderRadius: BorderRadius.circular(10),
                                                 ),
                                                 child: TextField(
+                                                    style: TextStyle(color: colours.secondaryText),
                                                     onChanged: (value) {
                                                         setState(() {
                                                             email = value;
@@ -156,7 +159,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                                         border: InputBorder.none,
                                                         hintText: 'Enter your email',
                                                         hintStyle: TextStyle(
-                                                            color: AppColours.foreground,
+                                                            color: colours.secondaryText.withValues(alpha: 0.7),
                                                             fontSize: 16,
                                                         ),
                                                     ),
@@ -174,10 +177,10 @@ class _LoginScreenState extends State<LoginScreen> {
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                             // Label
-                                            const Text(
+                                            Text(
                                                 'PASSWORD',
                                                 style: TextStyle(
-                                                    color: AppColours.foreground,
+                                                    color: colours.secondaryText,
                                                     fontSize: 18,
                                                     fontWeight: FontWeight.bold,
                                                 ),
@@ -187,10 +190,11 @@ class _LoginScreenState extends State<LoginScreen> {
                                             // Text Field
                                             Container(
                                                 decoration: BoxDecoration(
-                                                    color: AppColours.white,
+                                                    color: colours.surface,
                                                     borderRadius: BorderRadius.circular(10),
                                                 ),
                                                 child: TextField(
+                                                    style: TextStyle(color: colours.secondaryText),
                                                     onChanged: (value) {
                                                         setState(() {
                                                             password = value;
@@ -202,7 +206,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                                         border: InputBorder.none,
                                                         hintText: 'Enter your password',
                                                         hintStyle: TextStyle(
-                                                            color: AppColours.foreground,
+                                                            color: colours.secondaryText.withValues(alpha: 0.7),
                                                             fontSize: 16,
                                                         ),
                                                     ),
@@ -224,10 +228,10 @@ class _LoginScreenState extends State<LoginScreen> {
                                                 ? _login
                                                 : null,
                                             style: ElevatedButton.styleFrom(
-                                                backgroundColor: AppColours.white,
-                                                foregroundColor: AppColours.foreground,
-                                                disabledBackgroundColor: AppColours.white.withOpacity(0.5),
-                                                disabledForegroundColor: AppColours.foreground.withOpacity(0.5),
+                                                backgroundColor: colours.surface,
+                                                foregroundColor: colours.secondaryText,
+                                                disabledBackgroundColor: colours.surface.withValues(alpha: 0.5),
+                                                disabledForegroundColor: colours.secondaryText.withValues(alpha: 0.5),
                                                 shape: RoundedRectangleBorder(
                                                     borderRadius: BorderRadius.circular(15),
                                                 ),
@@ -260,10 +264,10 @@ class _LoginScreenState extends State<LoginScreen> {
                                             ),
                                         );
                                     },
-                                    child: const Text(
+                                    child: Text(
                                         "Don't have an account? Register",
                                         style: TextStyle(
-                                            color: AppColours.foreground,
+                                            color: colours.secondaryText,
                                             fontWeight: FontWeight.bold,
                                         ),
                                     ),

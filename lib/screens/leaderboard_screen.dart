@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../theme/app_colours.dart';
+import '../theme/app_theme.dart';
 import '../theme/trivia_categories.dart';
 
 class LeaderboardScreen extends StatefulWidget {
@@ -70,8 +70,10 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
 
     @override
     Widget build(BuildContext context) {
+        final colours = Theme.of(context).extension<AppThemeColours>()!;
+
         return Scaffold(
-            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+            backgroundColor: colours.background,
             body: SafeArea (
                 child: Stack(
                     children: [
@@ -84,8 +86,8 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                                         vertical: 35,
                                         horizontal: 20,
                                     ),
-                                    decoration: const BoxDecoration(
-                                        color: AppColours.foreground,
+                                    decoration: BoxDecoration(
+                                        color: colours.foreground,
                                         borderRadius: BorderRadius.vertical(
                                             bottom: Radius.circular(30),
                                         ),
@@ -97,18 +99,18 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                                                 onPressed: () {
                                                     Navigator.pop(context);
                                                 },
-                                                icon: const Icon(
+                                                icon: Icon(
                                                     Icons.arrow_back,
-                                                    color: AppColours.white,
+                                                    color: colours.primaryText,
                                                 ),
                                             ),
                                             // Header Text
-                                            const Expanded(
+                                            Expanded(
                                                 child: Text(
                                                     'Leaderboard',
                                                     textAlign: TextAlign.center,
                                                     style: TextStyle(
-                                                        color: AppColours.white,
+                                                        color: colours.primaryText,
                                                         fontSize: 34,
                                                         fontWeight: FontWeight.bold,
                                                     ),
@@ -132,10 +134,10 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                                                     crossAxisAlignment: CrossAxisAlignment.start,
                                                     children: [
                                                         // Label
-                                                        const Text(
+                                                        Text(
                                                             'CATEGORY',
                                                             style: TextStyle(
-                                                                color: AppColours.foreground,
+                                                                color: colours.secondaryText,
                                                                 fontSize: 18,
                                                                 fontWeight: FontWeight.bold,
                                                             ),
@@ -148,14 +150,14 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                                                                 horizontal: 10
                                                             ),
                                                             decoration: BoxDecoration(
-                                                                color: AppColours.foreground,
+                                                                color: colours.foreground,
                                                                 borderRadius: BorderRadius.circular(10),
                                                             ),
                                                             child: DropdownButton<String>(
-                                                                style: const TextStyle(
-                                                                    color: AppColours.white,
+                                                                style: TextStyle(
+                                                                    color: colours.primaryText,
                                                                 ),
-                                                                dropdownColor: AppColours.foreground,
+                                                                dropdownColor: colours.foreground,
                                                                 value: selectedCategory,
                                                                 isExpanded: true,
                                                                 underline: const SizedBox(),
@@ -191,10 +193,10 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                                                     crossAxisAlignment: CrossAxisAlignment.start,
                                                     children: [
                                                         // Label
-                                                        const Text(
+                                                        Text(
                                                             'DIFFICULTY',
                                                             style: TextStyle(
-                                                                color: AppColours.foreground,
+                                                                color: colours.secondaryText,
                                                                 fontSize: 18,
                                                                 fontWeight: FontWeight.bold,
                                                             ),
@@ -207,14 +209,14 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                                                                 horizontal: 10
                                                             ),
                                                             decoration: BoxDecoration(
-                                                                color: AppColours.foreground,
+                                                                color: colours.foreground,
                                                                 borderRadius: BorderRadius.circular(10),
                                                             ),
                                                             child: DropdownButton<String>(
-                                                                style: const TextStyle(
-                                                                    color: AppColours.white,
+                                                                style: TextStyle(
+                                                                    color: colours.primaryText,
                                                                 ),
-                                                                dropdownColor: AppColours.foreground,
+                                                                dropdownColor: colours.foreground,
                                                                 value: selectedDifficulty,
                                                                 isExpanded: true,
                                                                 underline: const SizedBox(),
@@ -241,14 +243,14 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                                     ),
                                 ),
                                 // Rankings Heading
-                                const Padding(
-                                    padding: EdgeInsets.symmetric(horizontal: 25),
+                                Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 25),
                                     child: Align(
                                         alignment: Alignment.centerLeft,
                                         child: Text(
                                             'RANKINGS',
                                             style: TextStyle(
-                                                color: AppColours.foreground,
+                                                color: colours.secondaryText,
                                                 fontSize: 18,
                                                 fontWeight: FontWeight.bold,
                                             ),
@@ -260,11 +262,11 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                                 // Leaderboard
                                 Expanded(
                                     child: filteredScores.isEmpty
-                                        ? const Center(
+                                        ? Center(
                                             child: Text(
                                                 'No scores found.',
                                                 style: TextStyle(
-                                                    color: AppColours.foreground,
+                                                    color: colours.secondaryText,
                                                 ),
                                             ),
                                         )
@@ -274,27 +276,27 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                                                 return Container(
                                                     margin: const EdgeInsets.only(bottom: 10),
                                                     decoration: BoxDecoration(
-                                                        color: AppColours.white,
+                                                        color: colours.surface,
                                                         borderRadius: BorderRadius.circular(15),
                                                     ),
                                                     child: ListTile(
                                                         title: Text(
                                                             score['name'],
-                                                            style: const TextStyle(
-                                                                color: AppColours.foreground,
+                                                            style: TextStyle(
+                                                                color: colours.secondaryText,
                                                                 fontWeight: FontWeight.bold,
                                                             ),
                                                         ),
                                                         subtitle: Text(
                                                             '${score['category']} - ${score['difficulty']}',
-                                                            style: const TextStyle(
-                                                                color: AppColours.foreground,
+                                                            style: TextStyle(
+                                                                color: colours.secondaryText,
                                                             ),
                                                         ),
                                                         trailing: Text(
                                                             '${score['score']} pts',
-                                                            style: const TextStyle(
-                                                                color: AppColours.foreground,
+                                                            style: TextStyle(
+                                                                color: colours.secondaryText,
                                                                 fontWeight: FontWeight.bold,
                                                             ),
                                                         ),

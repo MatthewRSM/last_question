@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../theme/app_colours.dart';
+import '../theme/app_theme.dart';
 import '../theme/trivia_categories.dart';
 import 'quiz_screen.dart';
 
@@ -17,8 +17,17 @@ class _QuizSetupScreenState extends State<QuizSetupScreen> {
 
     @override
     Widget build(BuildContext context) {
+        final colours = Theme.of(context).extension<AppThemeColours>()!;
+        final dropdownDecoration = InputDecoration(
+            filled: true,
+            fillColor: colours.foreground,
+            border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+            ),
+        );
+
         return Scaffold(
-            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+            backgroundColor: colours.background,
             body: SafeArea(
                 child: Stack(
                     children: [
@@ -31,8 +40,8 @@ class _QuizSetupScreenState extends State<QuizSetupScreen> {
                                         vertical: 35,
                                         horizontal: 20,
                                     ),
-                                    decoration: const BoxDecoration(
-                                        color: AppColours.foreground,
+                                    decoration: BoxDecoration(
+                                        color: colours.foreground,
                                         borderRadius: BorderRadius.vertical(
                                             bottom: Radius.circular(30),
                                         ),
@@ -44,18 +53,18 @@ class _QuizSetupScreenState extends State<QuizSetupScreen> {
                                                 onPressed: () {
                                                     Navigator.pop(context);
                                                 },
-                                                icon: const Icon(
+                                                icon: Icon(
                                                     Icons.arrow_back,
-                                                    color: AppColours.white,
+                                                    color: colours.primaryText,
                                                 ),
                                             ),
                                             // Header Text
-                                            const Expanded (
+                                            Expanded (
                                                 child: Text(
                                                     'Quiz Setup',
                                                     textAlign: TextAlign.center,
                                                     style: TextStyle(
-                                                        color: AppColours.white,
+                                                        color: colours.primaryText,
                                                         fontSize: 34,
                                                         fontWeight: FontWeight.bold,
                                                     ),
@@ -76,10 +85,10 @@ class _QuizSetupScreenState extends State<QuizSetupScreen> {
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                             // Label
-                                            const Text(
+                                            Text(
                                                 'SELECT DIFFICULTY',
                                                 style: TextStyle(
-                                                    color: AppColours.foreground,
+                                                    color: colours.secondaryText,
                                                     fontSize: 18,
                                                     fontWeight: FontWeight.bold,
                                                 ),
@@ -89,19 +98,13 @@ class _QuizSetupScreenState extends State<QuizSetupScreen> {
                                             // Selector
                                             DropdownButtonFormField<String>(
                                                 initialValue: selectedDifficulty,
-                                                decoration: InputDecoration(
-                                                    filled: true,
-                                                    fillColor: AppColours.foreground,
-                                                    border: OutlineInputBorder(
-                                                        borderRadius: BorderRadius.circular(12),
-                                                    ),
-                                                ),
-                                                dropdownColor: AppColours.foreground,
-                                                style: const TextStyle(
-                                                    color: AppColours.white,
+                                                decoration: dropdownDecoration,
+                                                dropdownColor: colours.foreground,
+                                                style: TextStyle(
+                                                    color: colours.primaryText,
                                                     fontWeight: FontWeight.bold,
                                                 ),
-                                                iconEnabledColor: AppColours.white,
+                                                iconEnabledColor: colours.primaryText,
                                                 items: ['Easy', 'Medium', 'Hard'].map((difficulty) {
                                                     return DropdownMenuItem(
                                                         value: difficulty,
@@ -127,10 +130,10 @@ class _QuizSetupScreenState extends State<QuizSetupScreen> {
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                             // Label
-                                            const Text(
+                                            Text(
                                                 'SELECT A CATEGORY',
                                                 style: TextStyle(
-                                                    color: AppColours.foreground,
+                                                    color: colours.secondaryText,
                                                     fontSize: 18,
                                                     fontWeight: FontWeight.bold,
                                                 ),
@@ -140,23 +143,20 @@ class _QuizSetupScreenState extends State<QuizSetupScreen> {
                                             // Selector
                                             DropdownButtonFormField<String>(
                                                 initialValue: selectedCategory,
-                                                decoration: InputDecoration(
-                                                    filled: true,
-                                                    fillColor: AppColours.foreground,
-                                                    border: OutlineInputBorder(
-                                                        borderRadius: BorderRadius.circular(12),
+                                                decoration: dropdownDecoration,
+                                                hint: Text(
+                                                    'Choose a category',
+                                                    style: TextStyle(
+                                                        color: colours.primaryText,
+                                                        fontWeight: FontWeight.bold,
                                                     ),
                                                 ),
-                                                hint: const Text(
-                                                    'Choose a category',
-                                                    style: TextStyle(color: AppColours.white),
-                                                ),
-                                                dropdownColor: AppColours.foreground,
-                                                style: const TextStyle(
-                                                    color: AppColours.white,
+                                                dropdownColor: colours.foreground,
+                                                style: TextStyle(
+                                                    color: colours.primaryText,
                                                     fontWeight: FontWeight.bold,
                                                 ),
-                                                iconEnabledColor: AppColours.white,
+                                                iconEnabledColor: colours.primaryText,
                                                 items: TriviaCategories.categories.keys.map((category) {
                                                     return DropdownMenuItem(
                                                         value: category,
@@ -200,10 +200,10 @@ class _QuizSetupScreenState extends State<QuizSetupScreen> {
                                                 );
                                             },
                                             style: ElevatedButton.styleFrom(
-                                                backgroundColor: AppColours.white,
-                                                foregroundColor: AppColours.foreground,
-                                                disabledBackgroundColor: AppColours.white.withOpacity(0.5),
-                                                disabledForegroundColor: AppColours.foreground.withOpacity(0.5),
+                                                backgroundColor: colours.surface,
+                                                foregroundColor: colours.secondaryText,
+                                                disabledBackgroundColor: colours.surface.withValues(alpha: 0.5),
+                                                disabledForegroundColor: colours.secondaryText.withValues(alpha: 0.5),
                                                 shape: RoundedRectangleBorder(
                                                     borderRadius: BorderRadius.circular(15),
                                                 ),

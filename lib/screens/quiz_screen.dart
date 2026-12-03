@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import '../theme/app_colours.dart';
+import '../theme/app_theme.dart';
 import '../data/trivia_question.dart';
 import '../data/trivia_api.dart';
 import 'dart:async';
@@ -182,11 +182,16 @@ class _QuizScreenState extends State<QuizScreen> {
             context: context,
             barrierDismissible: false,
             builder: (context) {
+                final colours = Theme.of(context).extension<AppThemeColours>()!;
+
                 return AlertDialog(
                     title: const Text('Game Over!'),
                     content: Text('${questionSummary}Final Score: $score\n$saveSummary'),
                     actions: [
                         TextButton(
+                            style: TextButton.styleFrom(
+                                foregroundColor: colours.secondaryText,
+                            ),
                             onPressed: () {
                                 Navigator.popUntil(
                                     context,
@@ -285,9 +290,10 @@ class _QuizScreenState extends State<QuizScreen> {
 
     @override
     Widget build(BuildContext context) {
+        final colours = Theme.of(context).extension<AppThemeColours>()!;
         final hasCurrentQuestion = currentQuestionIndex < questions.length;
         return Scaffold(
-            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+            backgroundColor: colours.background,
             body: SafeArea(
                 child: Stack(
                     children: [
@@ -300,8 +306,8 @@ class _QuizScreenState extends State<QuizScreen> {
                                         vertical: 35,
                                         horizontal: 20,
                                     ),
-                                    decoration: const BoxDecoration(
-                                        color: AppColours.foreground,
+                                    decoration: BoxDecoration(
+                                        color: colours.foreground,
                                         borderRadius: BorderRadius.vertical(
                                             bottom: Radius.circular(30),
                                         ),
@@ -311,7 +317,7 @@ class _QuizScreenState extends State<QuizScreen> {
                                             Text(
                                                 'Question ${currentQuestionIndex + 1}',
                                                 style: TextStyle(
-                                                    color: AppColours.white,
+                                                    color: colours.primaryText,
                                                     fontSize: 34,
                                                     fontWeight: FontWeight.bold,
                                                 ),
@@ -322,15 +328,15 @@ class _QuizScreenState extends State<QuizScreen> {
                                             if (isLoading)
                                                 const CircularProgressIndicator()
                                             else if (!hasCurrentQuestion)
-                                                const Text(
+                                                Text(
                                                     'Waiting for more questions...',
-                                                    style: TextStyle(color: AppColours.white),
+                                                    style: TextStyle(color: colours.primaryText),
                                                 )
                                             else
                                                 Text(
                                                     questions[currentQuestionIndex].question,
-                                                    style: const TextStyle(
-                                                        color: AppColours.white,
+                                                    style: TextStyle(
+                                                        color: colours.primaryText,
                                                         fontSize: 14,
                                                     ),
                                                 ),
@@ -362,8 +368,8 @@ class _QuizScreenState extends State<QuizScreen> {
                                                     child: ElevatedButton(
                                                         onPressed: () => handleAnswer(answer),
                                                         style: ElevatedButton.styleFrom(
-                                                            backgroundColor: AppColours.white,
-                                                            foregroundColor: AppColours.foreground,
+                                                            backgroundColor: colours.surface,
+                                                            foregroundColor: colours.secondaryText,
                                                             shape: RoundedRectangleBorder(
                                                                 borderRadius: BorderRadius.circular(15),
                                                             ),
@@ -387,8 +393,8 @@ class _QuizScreenState extends State<QuizScreen> {
                                 // Score
                                 Text (
                                     'Score: $score',
-                                    style: const TextStyle(
-                                        color: AppColours.foreground,
+                                    style: TextStyle(
+                                        color: colours.secondaryText,
                                         fontSize: 18,
                                         fontWeight: FontWeight.bold,
                                     ),
@@ -398,8 +404,8 @@ class _QuizScreenState extends State<QuizScreen> {
                                 // Timer
                                 Text (
                                     'Time Remaining: ${remainingSeconds}s',
-                                    style: const TextStyle(
-                                        color: AppColours.foreground,
+                                    style: TextStyle(
+                                        color: colours.secondaryText,
                                         fontSize: 18,
                                         fontWeight: FontWeight.bold,
                                     ),
