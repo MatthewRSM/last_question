@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../theme/app_theme.dart';
 import '../theme/trivia_categories.dart';
 
@@ -16,57 +17,74 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     String selectedCategory = 'All Categories';
     String selectedDifficulty = 'All';
 
-    List<Map<String, dynamic>> get filteredScores {
+    Widget _buildScoreCard(Map<String, dynamic> score) {
+        final colours = Theme.of(context).extension<AppThemeColours>()!;
+        final uid = score['userID'] as String?;
+        final userStream = uid == null || uid.isEmpty
+            ? null
+            : FirebaseFirestore.instance.collection('users').doc(uid).snapshots();
 
-        return scores.where((score) {
+        return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+            stream: userStream,
+            builder: (context, userSnapshot) {
+                final profileDocument = userSnapshot.data;
+                final displayName = profileDocument?.data()?['displayName'];
+                late final String playerName;
+                String? nameIssue;
 
-            bool matchesCategory =
-                selectedCategory == 'All Categories' ||
-                score['category'] == selectedCategory;
+                if (uid == null || uid.isEmpty) {
+                    playerName = 'Name unavailable';
+                    nameIssue = 'Leaderboard record has no userID.';
+                } else if (userSnapshot.hasError) {
+                    playerName = 'Name unavailable';
+                    nameIssue = 'Profile read failed: ${userSnapshot.error}';
+                } else if (userSnapshot.connectionState == ConnectionState.waiting) {
+                    playerName = 'Loading name...';
+                } else if (profileDocument?.exists != true) {
+                    playerName = 'Name unavailable';
+                    nameIssue = 'No users/$uid document exists.';
+                } else if (displayName is! String || displayName.trim().isEmpty) {
+                    playerName = 'Name unavailable';
+                    nameIssue = 'users/$uid has no non-empty displayName field.';
+                } else {
+                    playerName = displayName.trim();
+                }
 
-            bool matchesDifficulty =
-                selectedDifficulty == 'All' ||
-                score['difficulty'] == selectedDifficulty;
+                final categoryDetails =
+                    '${score['category'] ?? 'Unknown category'} - ${score['difficulty'] ?? 'Unknown difficulty'}';
 
-            return matchesCategory && matchesDifficulty;
-
-        }).toList();
-    
+                return Container(
+                    margin: const EdgeInsets.only(bottom: 10),
+                    decoration: BoxDecoration(
+                        color: colours.surface,
+                        borderRadius: BorderRadius.circular(15),
+                    ),
+                    child: ListTile(
+                        title: Text(
+                            playerName,
+                            style: TextStyle(
+                                color: colours.secondaryText,
+                                fontWeight: FontWeight.bold,
+                            ),
+                        ),
+                        subtitle: Text(
+                            nameIssue != null
+                                ? '$categoryDetails\n$nameIssue'
+                                : categoryDetails,
+                            style: TextStyle(color: colours.secondaryText),
+                        ),
+                        trailing: Text(
+                            '${score['score'] ?? 0} pts',
+                            style: TextStyle(
+                                color: colours.secondaryText,
+                                fontWeight: FontWeight.bold,
+                            ),
+                        ),
+                    ),
+                );
+            },
+        );
     }
-
-    // Test data - to be replaced with database call
-    final List<Map<String, dynamic>> scores = [
-        {
-            'name': 'Thomas',
-            'category': 'General Knowledge',
-            'difficulty': 'Medium',
-            'score': 11,
-        },
-        {
-            'name': 'Thomas',
-            'category': 'History',
-            'difficulty': 'Medium',
-            'score': 8,
-        },
-        {
-            'name': 'Matt',
-            'category': 'General Knowledge',
-            'difficulty': 'Easy',
-            'score': 19,
-        },
-        {
-            'name': 'Matt',
-            'category': 'Science & Nature',
-            'difficulty': 'Easy',
-            'score': 9,
-        },
-        {
-            'name': 'Matt',
-            'category': 'History',
-            'difficulty': 'Hard',
-            'score': 3,
-        },
-    ];
 
     @override
     Widget build(BuildContext context) {
@@ -261,49 +279,58 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                                 const SizedBox(height: 15),
                                 // Leaderboard
                                 Expanded(
-                                    child: filteredScores.isEmpty
-                                        ? Center(
-                                            child: Text(
-                                                'No scores found.',
-                                                style: TextStyle(
-                                                    color: colours.secondaryText,
-                                                ),
-                                            ),
-                                        )
-                                        : ListView(
-                                            padding: const EdgeInsets.symmetric(horizontal: 20),
-                                            children: filteredScores.map((score) {
-                                                return Container(
-                                                    margin: const EdgeInsets.only(bottom: 10),
-                                                    decoration: BoxDecoration(
-                                                        color: colours.surface,
-                                                        borderRadius: BorderRadius.circular(15),
-                                                    ),
-                                                    child: ListTile(
-                                                        title: Text(
-                                                            score['name'],
-                                                            style: TextStyle(
-                                                                color: colours.secondaryText,
-                                                                fontWeight: FontWeight.bold,
-                                                            ),
-                                                        ),
-                                                        subtitle: Text(
-                                                            '${score['category']} - ${score['difficulty']}',
-                                                            style: TextStyle(
-                                                                color: colours.secondaryText,
-                                                            ),
-                                                        ),
-                                                        trailing: Text(
-                                                            '${score['score']} pts',
-                                                            style: TextStyle(
-                                                                color: colours.secondaryText,
-                                                                fontWeight: FontWeight.bold,
-                                                            ),
-                                                        ),
+                                    child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+                                        stream: FirebaseFirestore.instance
+                                            .collection('leaderboard')
+                                            .snapshots(),
+                                        builder: (context, snapshot) {
+                                            if (snapshot.hasError) {
+                                                return Center(
+                                                    child: Text(
+                                                        'Unable to load leaderboard.',
+                                                        style: TextStyle(color: colours.secondaryText),
                                                     ),
                                                 );
-                                            }).toList(),
-                                        ),
+                                            }
+                                            if (snapshot.connectionState == ConnectionState.waiting) {
+                                                return const Center(
+                                                    child: CircularProgressIndicator(),
+                                                );
+                                            }
+
+                                            final scores = snapshot.data?.docs
+                                                .map((document) => document.data())
+                                                .where((score) {
+                                                    final matchesCategory = selectedCategory == 'All Categories' ||
+                                                        score['category'] == selectedCategory;
+                                                    final matchesDifficulty = selectedDifficulty == 'All' ||
+                                                        score['difficulty'] == selectedDifficulty;
+                                                    return matchesCategory && matchesDifficulty;
+                                                })
+                                                .toList() ?? [];
+
+                                            scores.sort((a, b) {
+                                                final scoreA = (a['score'] as num?) ?? 0;
+                                                final scoreB = (b['score'] as num?) ?? 0;
+                                                return scoreB.compareTo(scoreA);
+                                            });
+
+                                            if (scores.isEmpty) {
+                                                return Center(
+                                                    child: Text(
+                                                        'No scores found.',
+                                                        style: TextStyle(color: colours.secondaryText),
+                                                    ),
+                                                );
+                                            }
+
+                                            return ListView.builder(
+                                                padding: const EdgeInsets.symmetric(horizontal: 20),
+                                                itemCount: scores.length,
+                                                itemBuilder: (context, index) => _buildScoreCard(scores[index]),
+                                            );
+                                        },
+                                    ),
                                 ),
                             ],
                         ),
