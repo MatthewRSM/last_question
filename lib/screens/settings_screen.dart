@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../theme/app_theme.dart';
 
@@ -14,97 +13,9 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
 
-    bool musicEnabled = false;
+    bool musicEnabled = true;
     bool soundEffectsEnabled = true;
-    bool darkModeEnabled = AppTheme.themeMode.value == ThemeMode.dark;
-    bool isLoadingPreferences = true;
-    bool isSavingPreference = false;
-
-    @override
-    void initState() {
-        super.initState();
-        _loadPreferences();
-    }
-
-    Future<void> _loadPreferences() async {
-        final user = FirebaseAuth.instance.currentUser;
-        if (user == null) {
-            if (mounted) setState(() => isLoadingPreferences = false);
-            return;
-        }
-
-        try {
-            final snapshot = await FirebaseFirestore.instance
-                .collection('users')
-                .doc(user.uid)
-                .get();
-            final preferences = snapshot.data() ?? <String, dynamic>{};
-            if (!mounted) return;
-
-            setState(() {
-                musicEnabled = preferences['backgroundMusic'] is bool
-                    ? preferences['backgroundMusic'] as bool
-                    : false;
-                soundEffectsEnabled = preferences['soundEffects'] is bool
-                    ? preferences['soundEffects'] as bool
-                    : true;
-                darkModeEnabled = preferences['darkMode'] is bool
-                    ? preferences['darkMode'] as bool
-                    : false;
-            });
-            AppTheme.themeMode.value = darkModeEnabled ? ThemeMode.dark : ThemeMode.light;
-        } catch (error) {
-            debugPrint('Failed to load user preferences: $error');
-        } finally {
-            if (mounted) setState(() => isLoadingPreferences = false);
-        }
-    }
-
-    bool _preferenceValue(String field) {
-        if (field == 'backgroundMusic') return musicEnabled;
-        if (field == 'soundEffects') return soundEffectsEnabled;
-        if (field == 'darkMode') return darkModeEnabled;
-        return false;
-    }
-
-    void _applyPreferenceLocally(String field, bool value) {
-        if (field == 'backgroundMusic') {
-            musicEnabled = value;
-        } else if (field == 'soundEffects') {
-            soundEffectsEnabled = value;
-        } else if (field == 'darkMode') {
-            darkModeEnabled = value;
-            AppTheme.themeMode.value = value ? ThemeMode.dark : ThemeMode.light;
-        }
-    }
-
-    Future<void> _updatePreference(String field, bool value) async {
-        final user = FirebaseAuth.instance.currentUser;
-        final previousValue = _preferenceValue(field);
-
-        setState(() {
-            _applyPreferenceLocally(field, value);
-            isSavingPreference = user != null;
-        });
-        if (user == null) return;
-
-        try {
-            await FirebaseFirestore.instance
-                .collection('users')
-                .doc(user.uid)
-                .set({field: value}, SetOptions(merge: true));
-        } catch (error) {
-            debugPrint('Failed to save $field preference: $error');
-            if (mounted) {
-                setState(() => _applyPreferenceLocally(field, previousValue));
-                ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Could not save that preference. Please try again.')),
-                );
-            }
-        } finally {
-            if (mounted) setState(() => isSavingPreference = false);
-        }
-    }
+    bool darkModeEnabled = false;
 
     @override
     Widget build(BuildContext context) {
@@ -183,9 +94,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                                 value: musicEnabled,
                                                 activeTrackColor: colours.foreground,
                                                 activeThumbColor: colours.primaryText,
-                                                onChanged: isLoadingPreferences || isSavingPreference
-                                                    ? null
-                                                    : (value) => _updatePreference('backgroundMusic', value),
+                                                onChanged: (value) {
+                                                    setState(() {
+                                                        musicEnabled = value;
+                                                    });
+                                                },
                                             ),
                                             // Spacing
                                             const SizedBox(height: 20),
@@ -195,21 +108,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                                 value: soundEffectsEnabled,
                                                 activeTrackColor: colours.foreground,
                                                 activeThumbColor: colours.primaryText,
-                                                onChanged: isLoadingPreferences || isSavingPreference
-                                                    ? null
-                                                    : (value) => _updatePreference('soundEffects', value),
+                                                onChanged: (value) {
+                                                    setState(() {
+                                                        soundEffectsEnabled = value;
+                                                    });
+                                                },
                                             ),
                                             // Spacing
                                             const SizedBox(height: 20),
                                             // Dark Mode Switch
                                             SwitchListTile(
                                                 title: const Text('Dark Mode'),
-                                                value: darkModeEnabled,
+                                                value: AppTheme.themeMode.value == ThemeMode.dark,
                                                 activeTrackColor: colours.foreground,
                                                 activeThumbColor: colours.primaryText,
-                                                onChanged: isLoadingPreferences || isSavingPreference
-                                                    ? null
-                                                    : (value) => _updatePreference('darkMode', value),
+                                                onChanged: (value) {
+                                                    AppTheme.themeMode.value = value ? ThemeMode.dark : ThemeMode.light;
+                                                },
                                             ),
                                             // Spacing
                                             const Divider(height: 35),
