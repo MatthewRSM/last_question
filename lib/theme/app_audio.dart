@@ -12,21 +12,40 @@ class AppAudio {
     static bool get backgroundMusicEnabled => _backgroundMusicEnabled;
     static bool get soundEffectsEnabled => _soundEffectsEnabled;
 
-    static Future<void> initialize() {
-        return _initialization ??= _startBackgroundMusic();
+    static Future<void> initialize() async {
+        final existingInitialization = _initialization;
+        if (existingInitialization != null) {
+            try {
+                await existingInitialization;
+            } catch (_) {
+                // A later user interaction will retry initialization.
+            }
+            return;
+        }
+
+        final initialization = _startBackgroundMusic();
+        _initialization = initialization;
+        try {
+            await initialization;
+        } catch (_) {
+            // Browsers may reject audio until the next user gesture. Allow a
+            // later interaction to retry without blocking application startup.
+            _initialization = null;
+        }
     }
 
 
     static Future<void> _startBackgroundMusic() async {
-        await _backgroundMusicPlayer.setReleaseMode(ReleaseMode.loop);
         await _backgroundMusicPlayer.play(
             AssetSource('audio/music/background_music.mp3'),
         );
+        await _backgroundMusicPlayer.setReleaseMode(ReleaseMode.loop);
     }
 
     static Future<void> setBackgroundMusicEnabled(bool enabled) async {
         _backgroundMusicEnabled = enabled;
         if (enabled) {
+            await initialize();
             await _backgroundMusicPlayer.resume();
         } else {
             await _backgroundMusicPlayer.pause();
