@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import '../theme/app_audio.dart';
 import '../theme/app_theme.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -13,8 +14,8 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
 
-    bool musicEnabled = true;
-    bool soundEffectsEnabled = true;
+    bool musicEnabled = AppAudio.backgroundMusicEnabled;
+    bool soundEffectsEnabled = AppAudio.soundEffectsEnabled;
     bool darkModeEnabled = false;
 
     @override
@@ -94,10 +95,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                                 value: musicEnabled,
                                                 activeTrackColor: colours.foreground,
                                                 activeThumbColor: colours.primaryText,
-                                                onChanged: (value) {
+                                                onChanged: (value) async {
                                                     setState(() {
                                                         musicEnabled = value;
                                                     });
+                                                    await AppAudio.setBackgroundMusicEnabled(value);
                                                 },
                                             ),
                                             // Spacing
@@ -112,6 +114,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                                     setState(() {
                                                         soundEffectsEnabled = value;
                                                     });
+                                                    AppAudio.setSoundEffectsEnabled(value);
                                                 },
                                             ),
                                             // Spacing

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_audio.dart';
 import '../data/trivia_question.dart';
 import '../data/trivia_api.dart';
 import 'dart:async';
@@ -266,6 +267,8 @@ class _QuizScreenState extends State<QuizScreen> {
             showGameOverDialog(question.correctAnswer);
             return;
         }
+
+        unawaited(AppAudio.playCorrectAnswer());
 
         final nextQuestionIndex = currentQuestionIndex + 1;
         setState(() {
