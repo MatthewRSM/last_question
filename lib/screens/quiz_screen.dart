@@ -6,7 +6,7 @@ import '../data/trivia_question.dart';
 import '../data/trivia_api.dart';
 import 'dart:async';
 
-enum _LeaderboardSaveResult { saved, notNewHighScore, failed }
+enum _LeaderboardSaveResult { saved, notNewHighScore, zeroScore, failed }
 
 class QuizScreen extends StatefulWidget {
     
@@ -175,6 +175,7 @@ class _QuizScreenState extends State<QuizScreen> {
         final saveSummary = switch (leaderboardSaveResult) {
             _LeaderboardSaveResult.saved => 'New high score saved to the leaderboard.',
             _LeaderboardSaveResult.notNewHighScore => 'Your score did not beat your existing high score.',
+            _LeaderboardSaveResult.zeroScore => 'A score of 0 was not saved to the leaderboard.',
             _LeaderboardSaveResult.failed => 'Score could not be saved to the leaderboard.',
         };
 
@@ -208,6 +209,8 @@ class _QuizScreenState extends State<QuizScreen> {
     }
 
     Future<_LeaderboardSaveResult> _saveLeaderboardScore() async {
+        if (score == 0) return _LeaderboardSaveResult.zeroScore;
+
         final user = FirebaseAuth.instance.currentUser;
         if (user == null) return _LeaderboardSaveResult.failed;
 
