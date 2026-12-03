@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../theme/app_theme.dart';
 import '../theme/trivia_categories.dart';
 import 'quiz_screen.dart';
@@ -14,6 +16,49 @@ class _QuizSetupScreenState extends State<QuizSetupScreen> {
 
     String selectedDifficulty = "Medium";
     String? selectedCategory;   
+
+    Widget _buildHighScore(AppThemeColours colours) {
+        final userId = FirebaseAuth.instance.currentUser?.uid;
+        final category = selectedCategory;
+        if (userId == null || category == null) return const SizedBox.shrink();
+
+        return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+            stream: FirebaseFirestore.instance
+                .collection('leaderboard')
+                .where('userID', isEqualTo: userId)
+                .where('category', isEqualTo: category)
+                .where('difficulty', isEqualTo: selectedDifficulty)
+                .snapshots(),
+            builder: (context, snapshot) {
+                if (!snapshot.hasData || snapshot.hasError || snapshot.data!.docs.isEmpty) {
+                    return const SizedBox.shrink();
+                }
+
+                var highScore = 0;
+                for (final document in snapshot.data!.docs) {
+                    final value = document.data()['score'];
+                    if (value is num && value > highScore) {
+                        highScore = value.toInt();
+                    }
+                }
+
+                return Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 30),
+                    child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                            'YOUR HIGH SCORE: $highScore',
+                            style: TextStyle(
+                                color: colours.secondaryText,
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                            ),
+                        ),
+                    ),
+                );
+            },
+        );
+    }
 
     @override
     Widget build(BuildContext context) {
@@ -173,8 +218,10 @@ class _QuizSetupScreenState extends State<QuizSetupScreen> {
                                         ],
                                     ),
                                 ),
+                                const SizedBox(height: 24),
+                                _buildHighScore(colours),
                                 // Spacing
-                                const SizedBox(height: 50),    
+                                const SizedBox(height: 26),
                                 // Start Quiz Button
                                 Padding (
                                     padding: const EdgeInsets.symmetric(horizontal: 40),

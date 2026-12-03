@@ -223,6 +223,7 @@ class _QuizScreenState extends State<QuizScreen> {
                 .collection('leaderboard')
                 .where('userID', isEqualTo: user.uid)
                 .where('category', isEqualTo: widget.categoryName)
+                .where('difficulty', isEqualTo: difficulty)
                 .get();
 
             var currentHighScore = -1;
